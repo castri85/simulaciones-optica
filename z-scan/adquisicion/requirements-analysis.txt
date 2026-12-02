@@ -1,0 +1,8 @@
+# Optional notebook tools, installed only in the selected root Python 3.10.
+# psutil 5.9.8 provides a Windows 32-bit wheel; avoid requiring a C++ compiler.
+-r requirements.txt
+ipykernel>=6.29,<7
+psutil==5.9.8
+nbformat>=5,<6
+nbclient>=0.10,<0.11
+scipy>=1.10

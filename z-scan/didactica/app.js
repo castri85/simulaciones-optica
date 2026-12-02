@@ -1,0 +1,269 @@
+'use strict';
+(() => {
+  const M = window.ZScanModel;
+  const $ = id => document.getElementById(id);
+  const NS = 'http://www.w3.org/2000/svg';
+  const duration = 42, particleCount = 180, flightLength = 718, particleSpeed = 240;
+  const state = {time: 0, playing: false, speed: 1, material: 1, order: 0, absorption: 'none', aperture: 'closed', radius: 16};
+  state.strength = 0.5;
+  state.rayleighMM = 1.5;
+  let derived;
+  function updateInteraction() {
+    derived = {
+      phase: state.material * 0.5 * state.strength,
+      loss: state.order ? 0.8 * state.strength : 0,
+      rayleigh: state.rayleighMM / 1000,
+      radius: 16,
+      linearTransmission: 1
+    };
+  }
+  updateInteraction();
+  const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+  const ease = v => v*v*(3-2*v);
+  const scanCoordinate = () => -4 + 8*clamp((state.time-13)/22,0,1);
+  const position = () => 2.5 * scanCoordinate() / state.rayleighMM;
+  const visibility = () => ease(clamp((state.time-7)/3,0,1));
+  const options = () => ({opticalDepth: state.absorption==='saturable'?0.7:state.absorption==='linear'?0.7*state.strength:0, saturation: state.absorption==='saturable', saturationRatio:5*state.strength, radius: derived.radius, phase: Math.abs(derived.phase), intensity: 1, sign: state.material, order: state.order, loss: derived.loss, aperture: state.aperture, visibility: visibility()});
+  let chartWidth = 600, chartMinimum = 0.9, chartMaximum = 1.1;
+  const chartX = x => 59+(x+4)/8*(chartWidth-78);
+  const chartY = y => 138-(y-chartMinimum)/(chartMaximum-chartMinimum)*119;
+  function svgNode(tag, attrs, parent) {
+    const node = document.createElementNS(NS,tag);
+    Object.entries(attrs).forEach(([k,v]) => node.setAttribute(k,v));
+    parent.appendChild(node); return node;
+  }
+  function drawGrid() {
+    const grid = $('chart-grid'); grid.replaceChildren();
+    Array.from({length:7},(_,i)=>chartMinimum+i*(chartMaximum-chartMinimum)/6).forEach(t => {
+      svgNode('line',{x1:59,x2:chartWidth-19,y1:chartY(t),y2:chartY(t),stroke:'#cad6dd','stroke-width':1,'stroke-dasharray':t===1?'4 4':'0'},grid);
+      const label=svgNode('text',{x:49,y:chartY(t)+4,'text-anchor':'end',class:'chart-label'},grid); label.textContent=t.toFixed(2);
+    });
+    (chartWidth<400?[-4,0,4]:[-4,-2,0,2,4]).forEach(x => {
+      if(x===0) svgNode('line',{x1:chartX(x),x2:chartX(x),y1:19,y2:138,stroke:'#cad6dd','stroke-width':1},grid);
+      svgNode('text',{x:chartX(x),y:155,'text-anchor':'middle',class:'chart-label'},grid).textContent=(2.5*x).toFixed(0);
+    });
+    svgNode('rect',{x:59,y:19,width:chartWidth-78,height:119,fill:'none',stroke:'#cad6dd','stroke-width':1},grid);
+  }
+  const particles = Array.from({length:particleCount},() => svgNode('circle',{r:1.45,fill:'#118c80',opacity:0.8},$('photons')));
+  const chapters = ['REFERENCE','SAMPLE','TRANSLATION','RESPONSE'];
+  function story() {
+    const chapter = state.time<7?0:state.time<13?1:state.time<35?2:3;
+    let title='Gaussian reference', copy='I(0,z) / I₀ = [1 + (z / zᵣ)²]⁻¹';
+    if(chapter>0) {
+      if(state.absorption==='saturable') {
+        title='Saturable absorption';
+        copy=state.aperture==='open'
+          ? 'The central peak represents reduced absorption at high intensity. T / T₀ is normalized to the low-intensity transmission.'
+          : 'Saturable transmission and refractive redistribution contribute to the finite-aperture signal.';
+      } else if(state.absorption==='linear') {
+        title='Linear absorption';
+        copy='Packets are absorbed at the sample. The normalized open-aperture trace remains unity because the loss is independent of intensity.';
+      } else if(state.order) {
+        title=state.aperture==='open'?'Multiphoton absorption':'Combined closed-aperture response';
+        copy=state.aperture==='open'
+          ? state.order+'PA depletes the beam core near focus. With complete collection, changing the sign of n₂ leaves this absorption trace unchanged in the thin-sample model.'
+          : 'The valley from multiphoton loss is combined with the refractive peak–valley contribution.';
+      } else {
+        title=state.aperture==='open'?'Open-aperture reference':'Refractive response';
+        copy=state.aperture==='open'?'Pure refraction conserves integrated transmitted power.'
+          : state.material===0?'T / T₀ = 1':state.material>0?'Positive n₂ produces a valley–peak sequence.':'Negative n₂ produces a peak–valley sequence.';
+      }
+    }
+    document.querySelector('.illustrative').textContent=state.aperture==='open'?'Open aperture':'Closed aperture · S = 0.25';
+    $('chapter-label').textContent='0'+(chapter+1)+' / '+chapters[chapter];
+    $('scene-number').textContent='0'+(chapter+1);
+    if($('scene-title').textContent!==title)$('scene-title').textContent=title;
+    if($('scene-copy').textContent!==copy)$('scene-copy').textContent=copy;
+    document.querySelectorAll('.chapters button').forEach((b,i) => {
+      b.classList.toggle('active',i===chapter);
+      if(i===chapter)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+    });
+  }
+  function beam(response) {
+    const x=position(), sx=420+scanCoordinate()*35;
+    const drawnRayleigh=state.rayleighMM*14;
+    const waist=M.width(1)/Math.sqrt(1+((758-420)/drawnRayleigh)**2);
+    const drawnRadius = Math.min(75, state.radius);
+    const base = p => {
+      const axialPosition = state.aperture === 'open' ? p : Math.min(p, 758);
+      return waist * Math.sqrt(1 + ((Math.max(196, axialPosition) - 420) / drawnRayleigh) ** 2);
+    };
+    const change=M.width(response.ratio)/M.width(1);
+    const width=p => base(p)*(1+(change-1)*ease(clamp((p-sx)/(758-sx),0,1)));
+    const silhouette=(start,end) => {
+      const top=[],bottom=[];
+      for(let p=start;p<end;p+=2){top.push(`${p},${(153-width(p)).toFixed(2)}`);bottom.push(`${p},${(153+width(p)).toFixed(2)}`);}
+      top.push(`${end},${153-width(end)}`);bottom.push(`${end},${153+width(end)}`);
+      return 'M'+top.join('L')+'L'+bottom.reverse().join('L')+'Z';
+    };
+    $('beam-area').setAttribute('d',silhouette(140,sx));
+    $('beam-output').setAttribute('d',silhouette(sx,858));
+    $('beam-output').setAttribute('opacity',response.openFlux);
+    const top=[],bottom=[],ref=[];
+    for(let p=140;p<=858;p+=2){top.push(`${p},${153-width(p)}`);bottom.push(`${p},${153+width(p)}`);ref.push(`${p},${153-base(p)}`);}
+    $('beam-top').setAttribute('d','M'+top.join('L'));
+    $('beam-bottom').setAttribute('d','M'+bottom.join('L'));
+    $('reference-beam').setAttribute('d','M'+ref.join('L'));
+    $('sample').setAttribute('transform',`translate(${sx},0)`);
+    $('sample').style.opacity=visibility();
+    $('sample-position').textContent=`z = ${(x*derived.rayleigh*1000).toFixed(2)} mm`;
+    $('sample-intensity').textContent=`I(0,z) / I₀ = ${M.incident(x).toFixed(3)} · Transmitted = ${(100*response.openFlux).toFixed(1)}% · Absorbed = ${(100*(1-response.openFlux)).toFixed(1)}%`;
+    $('aperture-throughput').textContent=`Detected power / Pin = ${(response.flux*derived.linearTransmission*100).toFixed(1)}%`;
+    $('focus-zone').style.opacity=state.time<7?'1':'.3';
+    $('aperture').querySelector('path').setAttribute('d',`M758 72V${153-drawnRadius}M758 ${153+drawnRadius}V234`);
+    $('aperture').style.opacity=state.aperture==='open'?'0':'1';
+    $('post-aperture-clip').setAttribute('y',state.aperture==='open'?36:153-drawnRadius);
+    $('post-aperture-clip').setAttribute('height',state.aperture==='open'?216:2*drawnRadius);
+    particles.forEach((node,i) => {
+      const travel=state.time*particleSpeed+i*flightLength/particleCount;
+      const px=140+travel%flightLength;
+      const id=i+particleCount*Math.floor(travel/flightLength);
+      const p=M.packet(id);
+      const survived=p.absorptionDraw<M.radialTransmission(p.u,x,options());
+      const accepted=state.aperture==='open'||p.u<response.acceptance;
+      const hidden=(px>=sx&&!survived)||(px>758&&!accepted);
+      node.setAttribute('cx',px);node.setAttribute('cy',153+p.radial*Math.cos(p.angle)*width(px));
+      node.setAttribute('opacity',hidden?0:.8);
+    });
+    return change;
+  }
+  const ctx=$('spot').getContext('2d');
+  function spot(change, absorptionScale) {
+    ctx.clearRect(0,0,320,160);
+    const spotScale=75/Math.max(2*M.width(1),state.radius);
+    const w=spotScale*M.width(1)*change, radius=2*w, x=position();
+    const glow=ctx.createRadialGradient(160,80,0,160,80,radius);
+    for(let i=0;i<=64;i++) {
+      const r=i/64, gaussian=Math.exp(-8*r*r);
+      const remaining=M.radialTransmission(1-gaussian,x,options());
+      const alpha=Math.min(.98,.6/(change*change))*gaussian*remaining*derived.linearTransmission;
+      glow.addColorStop(r,`rgba(138,241,214,${alpha})`);
+    }
+    ctx.fillStyle=glow;ctx.fillRect(160-radius,80-radius,2*radius,2*radius);
+    if(state.aperture==='closed') {
+      ctx.setLineDash([3,4]);ctx.strokeStyle='#738b98';ctx.lineWidth=1.3;
+      ctx.beginPath();ctx.arc(160,80,spotScale*state.radius,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    }
+    document.querySelector('.spot-legend').style.visibility=state.aperture==='closed'?'visible':'hidden';
+  }
+  let curveCache={key:'',points:[]};
+  function plot(response) {
+    const opts=options(), key=JSON.stringify([opts,state.rayleighMM]);
+    if(curveCache.key!==key) {
+      curveCache={key,points:Array.from({length:801},(_,i) => {
+        const x=-4+i/100;return {x,y:M.response(2.5*x/state.rayleighMM,opts).transmission};
+      })};
+    }
+    const values = curveCache.points.map(p => p.y);
+    values.push(1, response.transmission);
+    const low = Math.min(...values), high = Math.max(...values);
+    const padding = Math.max(0.05, (high - low) * 0.08);
+    const maximum = Math.ceil((Math.max(Math.abs(low), Math.abs(high)) + padding) * 20) / 20;
+    const minimum = Math.max(0, Math.floor((low - padding) * 20) / 20);
+    if (minimum !== chartMinimum || maximum !== chartMaximum) {
+      chartMinimum = minimum; chartMaximum = maximum; drawGrid();
+    }
+    const end=scanCoordinate();let all='',part='';
+    curveCache.points.forEach(({x,y},i) => {
+      const p=`${chartX(x).toFixed(2)},${chartY(y).toFixed(2)}`;
+      all+=(i?'L':'M')+p;if(x<=end)part+=(i?'L':'M')+p;
+    });
+    part+='L'+chartX(end).toFixed(2)+','+chartY(response.transmission).toFixed(2);
+    $('curve-ghost').setAttribute('d',state.time>=35?all:'');$('curve').setAttribute('d',part);
+    $('chart-cursor').setAttribute('x1',chartX(end));$('chart-cursor').setAttribute('x2',chartX(end));
+    $('chart-point').setAttribute('cx',chartX(end));$('chart-point').setAttribute('cy',chartY(response.transmission));
+    $('transmission-value').textContent='T / T₀ = '+response.transmission.toFixed(3);
+  }
+  function render() {
+    updateInteraction();
+    updateEquations();
+    const response=M.response(position(),options());
+    story();spot(beam(response), response.absorptionScale);plot(response);
+    $('timeline').value=state.time;
+    $('time').textContent=`0:${String(Math.floor(state.time)).padStart(2,'0')} / 0:42`;
+  }
+  function setPlaying(playing) {
+    state.playing=playing;
+    $('play').innerHTML=playing?'Ⅱ <span>Pause</span>':'▶ <span>Play</span>';
+    $('play').setAttribute('aria-label',playing?'Pause animation':'Play animation');
+  }
+  $('play').addEventListener('click',() => {if(state.time>=35)state.time=0;setPlaying(!state.playing);render();});
+  $('restart').addEventListener('click',() => {state.time=0;setPlaying(false);render();});
+  $('timeline').addEventListener('input',e => {state.time=Number(e.target.value);render();});
+  $('speed').addEventListener('change',e => state.speed=Number(e.target.value));
+  document.querySelectorAll('.chapters button').forEach(b => b.addEventListener('click',() => {state.time=Number(b.dataset.time);render();}));
+  function refreshControls() {
+    if (!state.playing && state.time < 13) state.time = 35;
+    render();
+  }
+  $('response-type').addEventListener('change', e => {
+    state.material=e.target.value==='none'?0:e.target.value==='negative'?-1:1;
+    refreshControls();
+  });
+  $('absorption-mode').addEventListener('change', e => {
+    state.absorption=e.target.value;
+    state.order=/^[234]$/.test(state.absorption)?Number(state.absorption):0;
+    refreshControls();
+  });
+  $('detection-mode').addEventListener('change', e => {
+    state.aperture=e.target.value;refreshControls();
+  });
+  $('interaction-strength').addEventListener('input', e => {
+    state.strength=Number(e.target.value);refreshControls();
+  });
+  $('spatial-width').addEventListener('input', e => {
+    state.rayleighMM=Number(e.target.value);drawGrid();refreshControls();
+  });
+  function updateEquations(){
+    const saturable=state.absorption==='saturable';
+    const linear=state.absorption==='linear';
+    const absorbing=state.absorption!=='none';
+    const refractive=state.material!==0;
+    $('strength-value').textContent=Math.round(state.strength*100)+'%';
+    $('width-value').textContent=state.rayleighMM.toFixed(2)+' mm';
+    const phaseText='ΔΦ₀ = '+derived.phase.toFixed(3)+' rad';
+    const absorptionText=saturable?'I₀ / Isat = '+(5*state.strength).toFixed(2)
+      : linear?'αL = '+(0.7*state.strength).toFixed(3)
+      : state.order?'Focal on-axis loss = '+(100*derived.loss).toFixed(1)+'%':'';
+    $('strength-detail').textContent=[refractive?phaseText:'',absorptionText].filter(Boolean).join(' · ')||'No active interaction';
+    $('kerr-equation').toggleAttribute('hidden',!refractive);
+    $('absorption-equation').toggleAttribute('hidden',!state.order);
+    $('saturable-equation').toggleAttribute('hidden',!saturable);
+    $('linear-equation').toggleAttribute('hidden',!linear);
+    $('reference-equation').toggleAttribute('hidden',refractive||absorbing);
+    $('response-detail').textContent=(state.aperture==='open'?'Open aperture':'Closed aperture · S = 0.25')
+      +' · n₂ '+(state.material===0?'= 0':state.material>0?'> 0':'< 0');
+    $('phase-strength-equation').toggleAttribute('hidden',!refractive);
+    $('loss-strength-equation').toggleAttribute('hidden',!state.order);
+    $('saturation-strength-equation').toggleAttribute('hidden',!saturable);
+    $('interaction-detail').textContent=saturable
+      ? 'SA uses fixed α₀L = 0.7. Absolute transmission stays below 100%; the low-intensity-normalized curve can exceed 1.'
+      : linear?'Uniform linear loss changes the packet flux; normalization removes its constant attenuation.'
+      : state.order&&refractive?'The common strength scales phase and focal absorption together; the selected n₂ sign and absorption mechanism are independent.'
+      : state.order?'Strength sets the focal on-axis loss. The packet flux follows the integrated Gaussian attenuation.'
+      : 'Strength sets the effective phase. The open trace is unity for pure refraction.';
+    $('spatial-detail').textContent='zᵣ = '+state.rayleighMM.toFixed(2)+' mm · Fixed scan interval';
+  }
+  $('fullscreen').addEventListener('click',async() => {
+    try {if(document.fullscreenElement)await document.exitFullscreen();else await document.querySelector('.player').requestFullscreen();}
+    catch {$('fullscreen').textContent='Use F11 to expand';}
+  });
+  document.addEventListener('fullscreenchange',() => {$('fullscreen').textContent=document.fullscreenElement?'Exit full screen ↙':'Full screen ↗';});
+  document.addEventListener('keydown',e => {
+    if(e.code==='Space'&&!/INPUT|SELECT|BUTTON|TEXTAREA|SUMMARY/.test(e.target.tagName)){e.preventDefault();$('play').click();}
+  });
+  let previous=performance.now();
+  function tick(now) {
+    const dt=Math.min((now-previous)/1000,.1);previous=now;
+    if(state.playing&&!document.hidden){state.time=Math.min(duration,state.time+dt*state.speed);if(state.time>=duration)setPlaying(false);render();}
+    requestAnimationFrame(tick);
+  }
+  const resizeChart=new ResizeObserver(() => {
+    chartWidth=Math.max(230,$('chart').clientWidth);$('chart').setAttribute('viewBox',`0 0 ${chartWidth} 180`);
+    $('chart').querySelector('clipPath rect').setAttribute('width',chartWidth-78);
+    $('chart').querySelector('text[text-anchor="middle"]').setAttribute('x',chartWidth/2+20);
+    drawGrid();render();
+  });
+  resizeChart.observe($('chart'));drawGrid();render();requestAnimationFrame(tick);
+})();
+

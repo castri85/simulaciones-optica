@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101722">
+  <meta name="theme-color" content="#ffffff">
   <title>Z-scan | Sergio C.</title>
   <style>:root{color-scheme:dark;--bg:#101722;--panel:#151f2c;--line:#2c3949;--text:#e9eef4;--muted:#a4b0c1;--mint:#8af1d6;--purple:#c3acf7;font-family:Inter,"Segoe UI",Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}button,input,select{font:inherit}button,select{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:5px}button{color:inherit}main{max-width:1200px;margin:auto;padding:0 40px}.masthead{height:92px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.brand{text-decoration:none;color:var(--text);font-size:14px;letter-spacing:.15em;display:flex;align-items:center;gap:13px;font-weight:600}.brand-mark{font-family:Georgia,serif;font-size:36px;font-style:italic;color:var(--mint);letter-spacing:0}.brand-sub,.edition{font-size:10px;letter-spacing:.14em;color:var(--muted);font-weight:400}.intro{padding:48px 0 34px;display:flex;justify-content:space-between;gap:24px;align-items:flex-end}.eyebrow{font-size:10px;letter-spacing:.2em;font-weight:600;color:var(--mint);margin:0 0 15px}h1{font-size:clamp(25px,3.2vw,40px);font-weight:450;letter-spacing:-.035em;line-height:1.17;margin:0}.intro-text{font-size:14px;line-height:1.6;color:var(--muted);max-width:570px;margin:17px 0 0}.format{text-align:right;font-size:10px;letter-spacing:.1em;white-space:nowrap;color:var(--mint)}.format span{display:block;font-size:12px;letter-spacing:0;color:var(--muted);margin-top:8px}.player{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 20px 70px #0002}.stage-top{display:flex;justify-content:space-between;align-items:center;padding:22px 28px 0;font-size:10px;letter-spacing:.1em;color:var(--muted)}.live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mint);margin-right:7px}.illustrative{letter-spacing:0;font-size:11px}.optics-wrap{padding:8px 22px 0}#optics{display:block;width:100%;height:auto;overflow:visible}svg text{font-family:inherit}.axis{stroke:#405267;stroke-width:1;stroke-dasharray:3 7}.focus-guide{stroke:#667b8e;stroke-dasharray:3 5;stroke-width:1}.small-label{font-size:11px;fill:#a4b0c1}.component-label{font-size:12px;fill:#c4ceda}.sample-label{font-size:12px;fill:var(--purple)}.instrument{fill:#263343;stroke:#71859c}.stand{stroke:#71859c;stroke-width:2;fill:none}.beam-edge{stroke:#8af1d6;stroke-width:1.2;fill:none;opacity:.7}#reference-beam{fill:none;stroke:#8aa3b3;stroke-opacity:.25;stroke-dasharray:4 6;stroke-width:1}.travel-arrow{fill:none;stroke:#71859c;stroke-width:1}.travel-label{font-size:10px;fill:#a4b0c1;paint-order:stroke;stroke:var(--panel);stroke-width:8px}.readouts{display:grid;grid-template-columns:1.9fr 1fr;gap:32px;padding:10px 28px 0}.curve-panel{min-width:0}.panel-label{display:flex;justify-content:space-between;gap:12px;font-size:9px;letter-spacing:.1em;color:var(--muted)}#transmission-value{letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--mint);font-size:11px}#chart{display:block;width:100%;height:auto;max-height:190px;margin-top:5px}.chart-label{fill:#a4b0c1;font-size:11px}#curve{fill:none;stroke:var(--mint);stroke-width:2.5;stroke-linecap:round}#curve-ghost{fill:none;stroke:#647b82;stroke-width:1.3;opacity:.26;stroke-dasharray:3 5}#chart-cursor{stroke:#a4b0c1;stroke-width:1;stroke-dasharray:3 4}#chart-point{fill:var(--mint);stroke:var(--panel);stroke-width:2}.spot-panel{border-left:1px solid var(--line);padding-left:24px;display:flex;flex-direction:column;align-items:center;min-width:0}.spot-panel .panel-label{align-self:flex-start}#spot{display:block;max-width:100%;width:240px;height:120px}.spot-legend{font-size:10px;color:var(--muted);display:flex;gap:7px;align-items:center}.ring-icon{width:11px;height:11px;border-radius:50%;border:1px dashed #b9c4d0}.narration{display:flex;gap:18px;align-items:flex-start;min-height:108px;margin:15px 28px 0;padding:22px 0;border-top:1px solid var(--line)}#scene-number{font-size:11px;color:var(--mint);font-variant-numeric:tabular-nums;padding-top:5px}h2{font-size:19px;letter-spacing:-.02em;font-weight:500;margin:0}.narration p{color:#b7c3d0;font-size:14px;line-height:1.6;margin:8px 0 0;max-width:850px}.transport{display:flex;gap:14px;align-items:center;padding:8px 28px 20px}.play{border:0;background:var(--mint);color:#10271f;border-radius:7px;min-width:140px;padding:11px 16px;font-size:12px;font-weight:600}.restart{background:none;border:1px solid var(--line);border-radius:7px;font-size:22px;width:37px;height:37px;color:var(--muted)}.time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}.speed{margin-left:auto;font-size:10px;color:var(--muted);display:flex;align-items:center;gap:9px}.speed select{color:var(--text);background:#1b2938;border:1px solid #3a4b5f;padding:6px;border-radius:4px;font-size:12px}.fullscreen{border:0;background:none;color:var(--muted);font-size:11px;margin-left:10px}.timeline{display:block;width:calc(100% - 56px);margin:0 28px;accent-color:var(--mint);height:15px;cursor:pointer}.chapters{display:grid;grid-template-columns:repeat(4,1fr);padding:13px 28px 21px;gap:16px}.chapters button{padding:7px 0;border:0;background:none;color:var(--muted);text-align:left;font-size:10px;display:flex;gap:9px}.chapters button.active{color:var(--mint)}.experiment{display:flex;justify-content:space-between;align-items:center;gap:25px;padding:36px 0}.experiment .eyebrow{margin-bottom:10px}.experiment h2{font-size:20px}.experiment p:not(.eyebrow){font-size:12px;color:var(--muted);margin:9px 0 0}.material-controls{display:flex;gap:8px}.material-controls button{background:transparent;border:1px solid #3b4759;border-radius:7px;padding:13px 17px;min-width:110px;text-align:left;font-size:12px;transition:background .15s}.material-controls button span{display:block;color:var(--muted);font-size:10px;margin-top:6px}.material-controls button[aria-pressed=true]{background:#243d3c;border-color:#83d8c4}.material-controls button[aria-pressed=true] span{color:var(--mint)}footer{border-top:1px solid var(--line);padding:22px 0 35px;display:flex;gap:30px;justify-content:space-between;align-items:flex-start;color:var(--muted)}footer p{font-size:10px;line-height:1.8;max-width:780px;margin:0}footer>span{font-size:9px;white-space:nowrap;letter-spacing:.1em;padding-top:4px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.player:fullscreen{overflow:auto;border:0;border-radius:0;display:flex;flex-direction:column;justify-content:center;padding:20px max(0px,calc((100vw - 1250px)/2));background:var(--bg)}@media(max-width:760px){main{padding:0 18px}.masthead{height:68px}.brand-sub,.edition{display:none}.intro{padding:30px 0 24px}.format{display:none}.stage-top{padding:18px 15px 0}.illustrative{font-size:9px;max-width:130px;text-align:right}.optics-wrap{padding:12px 0 5px;overflow-x:auto}#optics{min-width:660px}.readouts{padding:12px 15px 0;gap:10px;grid-template-columns:1fr}.spot-panel{display:none}.narration{margin:10px 15px 0;gap:12px;min-height:134px}.narration h2{font-size:17px}.narration p{font-size:13px}.transport{padding:5px 15px 16px;gap:9px;flex-wrap:wrap}.play{min-width:115px;padding:11px}.time{font-size:10px}.speed{font-size:0;gap:0}.fullscreen{display:none}.timeline{margin:0 15px;width:calc(100% - 30px)}.chapters{padding:10px 15px 18px;gap:8px}.chapters button{font-size:9px;gap:5px}.experiment{flex-direction:column;align-items:flex-start;padding:28px 0}.material-controls{width:100%}.material-controls button{flex:1;min-width:0;padding:12px}footer>span{display:none}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
@@ -18,19 +18,12 @@ math[hidden]{display:none!important}
 
 .reduced-parameters{grid-template-columns:repeat(3,minmax(0,1fr))}.reduced-parameters .parameter:nth-child(n+4){padding-top:4px}.reduced-parameters .parameter:nth-child(5){grid-column:2/4}@media(max-width:760px){.reduced-parameters{grid-template-columns:1fr}.reduced-parameters .parameter:nth-child(5){grid-column:auto}}
 
-/* Wide screens: controls beside the experiment, equations beneath it. */
-@media (min-width: 1000px) {
-  main {max-width: 1600px; padding: 0 32px; display:grid; grid-template-columns:minmax(230px,280px) minmax(0,1fr); grid-template-areas:"header header" "intro intro" "controls experiment" "equations equations" "footer footer"; column-gap:28px; align-items:start;}
-  .masthead {grid-area:header}.intro {grid-area:intro; padding:24px 0 20px}
-  .parameters.reduced-parameters {grid-area:controls; display:grid; grid-template-columns:minmax(0,1fr); gap:22px; padding:22px; border:1px solid var(--line); border-radius:12px; background:var(--panel)}
-  .reduced-parameters .parameter:nth-child(n+4) {padding-top:0}
-  .reduced-parameters .parameter:nth-child(5) {grid-column:auto}
-  .player {grid-area:experiment; min-width:0}
-  .equations {grid-area:equations; margin:24px 0}
-  footer {grid-area:footer}
-}
-.theory-link {display:inline-block; color:var(--mint); margin:0 0 12px; font-size:12px; text-underline-offset:3px}
+/* Light theme for the laboratory report and interactive use. */
+:root{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--line:#cbd6de;--text:#172b3c;--muted:#526778;--mint:#087d71;--purple:#7252a5}
+.small-label,.chart-label{fill:#526778}.component-label{fill:#253d4c}.sample-label{fill:#7252a5}.instrument{fill:#e3edf2;stroke:#617c8c}.stand,.travel-arrow{stroke:#607a89}.beam-edge{stroke:#087d71;opacity:.9}#reference-beam{stroke:#718b99;stroke-opacity:.55}.axis{stroke:#9fafba}.focus-guide{stroke:#8b9daa}.travel-label{fill:#4b6270}.narration p{color:#465c6b}.speed select{color:var(--text);background:#fff;border-color:var(--line)}.material-controls button{border-color:#9aadb8}.material-controls button[aria-pressed=true]{background:#e0f3ef;border-color:#168274}.play{background:#087d71;color:#fff}.ring-icon{border-color:#667f8d}.physical-status[data-invalid=true]{color:#9b4812}#optics{background:#fff}
 
+
+.focus-label{font-size:13px;font-weight:700;fill:#294e5e}.narration{min-height:70px;padding:10px 0;margin-top:10px}@media(max-width:760px){.narration{min-height:96px}}
 </style>
   
   
@@ -61,19 +54,19 @@ math[hidden]{display:none!important}
     <div class="optics-wrap">
       <svg id="optics" viewBox="0 0 960 300" role="img" aria-label="Laser, lens, translating sample, aperture and detector">
         <defs>
-          <linearGradient id="beam-fill"><stop offset="0" stop-color="#69e6d2" stop-opacity=".07"/><stop offset=".6" stop-color="#69e6d2" stop-opacity=".23"/><stop offset="1" stop-color="#69e6d2" stop-opacity=".07"/></linearGradient>
+          <linearGradient id="beam-fill"><stop offset="0" stop-color="#168e82" stop-opacity=".07"/><stop offset=".6" stop-color="#168e82" stop-opacity=".23"/><stop offset="1" stop-color="#168e82" stop-opacity=".07"/></linearGradient>
           <linearGradient id="glass" x1="0" x2="1"><stop stop-color="#8cb7e5" stop-opacity=".1"/><stop offset=".5" stop-color="#b4d7ff" stop-opacity=".5"/><stop offset="1" stop-color="#8cb7e5" stop-opacity=".1"/></linearGradient>
-          <radialGradient id="focus-glow"><stop stop-color="#c0fff1" stop-opacity=".6"/><stop offset="1" stop-color="#69e6d2" stop-opacity="0"/></radialGradient>
+          <radialGradient id="focus-glow"><stop stop-color="#91d8c9" stop-opacity=".6"/><stop offset="1" stop-color="#168e82" stop-opacity="0"/></radialGradient>
           <clipPath id="diagram-clip"><rect x="44" y="36" width="714" height="216"/><rect id="post-aperture-clip" x="758" y="137" width="136" height="32"/></clipPath>
         </defs>
         <path class="axis" d="M40 153H898"/>
-        <g id="focus-zone"><ellipse cx="420" cy="153" rx="60" ry="70" fill="url(#focus-glow)"/><path class="focus-guide" d="M420 55V241"/><text x="420" y="44" text-anchor="middle" class="small-label">FOCUS · z = 0</text></g>
+        <g id="focus-zone"><ellipse cx="420" cy="153" rx="60" ry="70" fill="url(#focus-glow)"/><path class="focus-guide" d="M420 55V241"/><text x="420" y="67" text-anchor="middle" class="focus-label">FOCUS · z = 0</text></g>
         <g clip-path="url(#diagram-clip)"><path id="reference-beam"/><path id="beam-area" fill="url(#beam-fill)"/><path id="beam-output" fill="url(#beam-fill)"/><path id="beam-top" class="beam-edge"/><path id="beam-bottom" class="beam-edge"/><g id="photons"></g></g>
-        <g id="laser"><rect x="33" y="125" width="100" height="56" rx="8" class="instrument"/><rect x="126" y="140" width="14" height="26" rx="3" fill="#69e6d2"/><circle cx="52" cy="143" r="3" fill="#69e6d2"/><path d="M55 164h50" stroke="#526272" stroke-width="3"/><text x="83" y="211" text-anchor="middle" class="component-label">Laser</text></g>
-        <g id="lens"><ellipse cx="196" cy="153" rx="12" ry="73" fill="url(#glass)" stroke="#8aadc7" stroke-width="1.5"/><path d="M196 228v13m-20 0h40" class="stand"/><text x="196" y="272" text-anchor="middle" class="component-label">Lens</text></g>
-        <g id="sample"><rect x="-8" y="105" width="16" height="96" rx="2" fill="#b9a4f5" fill-opacity=".35" stroke="#c3acf7" stroke-width="1.5"/><path d="M0 204v28m-18 0h36" stroke="#b9a4f5" stroke-width="2"/><text x="0" y="91" text-anchor="middle" class="sample-label">Sample</text><text id="sample-position" x="0" y="259" text-anchor="middle" class="small-label"></text></g>
-        <g id="aperture"><path d="M758 72v65m0 32v65" stroke="#b7bfca" stroke-width="9"/><text x="758" y="272" text-anchor="middle" class="component-label">Aperture</text></g>
-        <g id="detector"><rect x="858" y="61" width="21" height="184" rx="4" class="instrument"/><rect x="854" y="66" width="5" height="174" rx="2" fill="#69e6d2"/><text x="868" y="272" text-anchor="middle" class="component-label">Detector</text></g>
+        <g id="laser"><rect x="33" y="125" width="100" height="56" rx="8" class="instrument"/><rect x="126" y="140" width="14" height="26" rx="3" fill="#168e82"/><circle cx="52" cy="143" r="3" fill="#168e82"/><path d="M55 164h50" stroke="#526272" stroke-width="3"/><text x="83" y="211" text-anchor="middle" class="component-label">Laser</text></g>
+        <g id="lens"><ellipse cx="196" cy="153" rx="12" ry="73" fill="url(#glass)" stroke="#5f859a" stroke-width="1.5"/><path d="M196 228v13m-20 0h40" class="stand"/><text x="196" y="272" text-anchor="middle" class="component-label">Lens</text></g>
+        <g id="sample"><rect x="-8" y="105" width="16" height="96" rx="2" fill="#8a6bb4" fill-opacity=".35" stroke="#c3acf7" stroke-width="1.5"/><path d="M0 204v28m-18 0h36" stroke="#8a6bb4" stroke-width="2"/><text x="0" y="91" text-anchor="middle" class="sample-label">Sample</text><text id="sample-position" x="0" y="259" text-anchor="middle" class="small-label"></text></g>
+        <g id="aperture"><path d="M758 72v65m0 32v65" stroke="#6c8490" stroke-width="9"/><text x="758" y="272" text-anchor="middle" class="component-label">Aperture</text></g>
+        <g id="detector"><rect x="858" y="61" width="21" height="184" rx="4" class="instrument"/><rect x="854" y="66" width="5" height="174" rx="2" fill="#168e82"/><text x="868" y="272" text-anchor="middle" class="component-label">Detector</text></g>
         <path d="M273 287h293m-9-5 9 5-9 5" class="travel-arrow"/><text x="419" y="284" text-anchor="middle" class="travel-label">z →</text>
       </svg>
     </div>
@@ -86,7 +79,7 @@ math[hidden]{display:none!important}
     <label class="sr-only" for="timeline">Animation time in seconds</label><input id="timeline" class="timeline" type="range" min="0" max="42" step="0.01" value="0">
     <nav class="chapters" aria-label="Chapters"><button data-time="0" class="active">01 <span>Reference</span></button><button data-time="7">02 <span>Sample</span></button><button data-time="13">03 <span>Translation</span></button><button data-time="35">04 <span>Response</span></button></nav>
   </section>
-  <footer><div><a class="theory-link" href="https://github.com/castri85/simulaciones-optica#z-scan-fundamento-físico-y-simulación-interactiva">Fundamento teórico y cálculos ↗</a><details><summary>Model assumptions</summary><p>Detection, the sign of n₂ and absorption are independent selections. A common strength control scales the effective phase and selected absorptive response. Closed aperture uses fixed S = 0.25. Open aperture collects all transmitted power. Linear absorption is position independent. Saturable absorption uses α(I) = α₀/(1 + I/Isat), with fixed α₀L = 0.7 and focal I₀/Isat from 0 to 5. Transmittance is normalized to the low-intensity reference. Packets represent absolute transmitted power. The combined refractive/absorptive profile is a radial illustration without nonlinear diffraction propagation or temporal pulse integration.</p><p><a href="https://doi.org/10.1109/3.53394">Sheik-Bahae et al. (1990)</a> · <a href="https://doi.org/10.1103/PhysRevB.69.115421">Polyakov et al. (2004)</a></p></details></div><div class="credits"><span>Sergio C.</span><p>Created with AI assistance<br>OpenAI GPT-6.1 Sol · Physics review: GPT-6 Astra</p></div></footer>
+  <footer><details><summary>Model assumptions</summary><p>Detection, the sign of n₂ and absorption are independent selections. A common strength control scales the effective phase and selected absorptive response. Closed aperture uses fixed S = 0.25. Open aperture collects all transmitted power. Linear absorption is position independent. Saturable absorption uses α(I) = α₀/(1 + I/Isat), with fixed α₀L = 0.7 and focal I₀/Isat from 0 to 5. Transmittance is normalized to the low-intensity reference. Packets represent absolute transmitted power. The combined refractive/absorptive profile is a radial illustration without nonlinear diffraction propagation or temporal pulse integration.</p><p><a href="https://doi.org/10.1109/3.53394">Sheik-Bahae et al. (1990)</a> · <a href="https://doi.org/10.1103/PhysRevB.69.115421">Polyakov et al. (2004)</a></p></details><div class="credits"><span>Sergio C.</span><p>Created with AI assistance<br>OpenAI GPT-6.1 Sol · Physics review: GPT-6 Astra</p></div></footer>
 </main>
 <script>'use strict';
 ((root) => {
@@ -240,16 +233,16 @@ math[hidden]{display:none!important}
   function drawGrid() {
     const grid = $('chart-grid'); grid.replaceChildren();
     Array.from({length:7},(_,i)=>chartMinimum+i*(chartMaximum-chartMinimum)/6).forEach(t => {
-      svgNode('line',{x1:59,x2:chartWidth-19,y1:chartY(t),y2:chartY(t),stroke:'#384758','stroke-width':1,'stroke-dasharray':t===1?'4 4':'0'},grid);
+      svgNode('line',{x1:59,x2:chartWidth-19,y1:chartY(t),y2:chartY(t),stroke:'#cad6dd','stroke-width':1,'stroke-dasharray':t===1?'4 4':'0'},grid);
       const label=svgNode('text',{x:49,y:chartY(t)+4,'text-anchor':'end',class:'chart-label'},grid); label.textContent=t.toFixed(2);
     });
     (chartWidth<400?[-4,0,4]:[-4,-2,0,2,4]).forEach(x => {
-      if(x===0) svgNode('line',{x1:chartX(x),x2:chartX(x),y1:19,y2:138,stroke:'#384758','stroke-width':1},grid);
+      if(x===0) svgNode('line',{x1:chartX(x),x2:chartX(x),y1:19,y2:138,stroke:'#cad6dd','stroke-width':1},grid);
       svgNode('text',{x:chartX(x),y:155,'text-anchor':'middle',class:'chart-label'},grid).textContent=(2.5*x).toFixed(0);
     });
-    svgNode('rect',{x:59,y:19,width:chartWidth-78,height:119,fill:'none',stroke:'#384758','stroke-width':1},grid);
+    svgNode('rect',{x:59,y:19,width:chartWidth-78,height:119,fill:'none',stroke:'#cad6dd','stroke-width':1},grid);
   }
-  const particles = Array.from({length:particleCount},() => svgNode('circle',{r:1.45,fill:'#b0ffe9',opacity:0.8},$('photons')));
+  const particles = Array.from({length:particleCount},() => svgNode('circle',{r:1.45,fill:'#118c80',opacity:0.8},$('photons')));
   const chapters = ['REFERENCE','SAMPLE','TRANSLATION','RESPONSE'];
   function story() {
     const chapter = state.time<7?0:state.time<13?1:state.time<35?2:3;
@@ -346,7 +339,7 @@ math[hidden]{display:none!important}
     }
     ctx.fillStyle=glow;ctx.fillRect(160-radius,80-radius,2*radius,2*radius);
     if(state.aperture==='closed') {
-      ctx.setLineDash([3,4]);ctx.strokeStyle='#c0cbd6';ctx.lineWidth=1.3;
+      ctx.setLineDash([3,4]);ctx.strokeStyle='#738b98';ctx.lineWidth=1.3;
       ctx.beginPath();ctx.arc(160,80,spotScale*state.radius,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
     }
     document.querySelector('.spot-legend').style.visibility=state.aperture==='closed'?'visible':'hidden';
@@ -471,8 +464,8 @@ math[hidden]{display:none!important}
   });
   resizeChart.observe($('chart'));drawGrid();render();requestAnimationFrame(tick);
 })();
+
 </script>
 </body>
 </html>
-
 
