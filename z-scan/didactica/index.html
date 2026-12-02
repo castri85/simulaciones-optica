@@ -43,7 +43,17 @@
         <path class="axis" d="M40 153H898"/>
         <g id="focus-zone"><ellipse cx="420" cy="153" rx="60" ry="70" fill="url(#focus-glow)"/><path class="focus-guide" d="M420 55V241"/><text x="420" y="67" text-anchor="middle" class="focus-label">FOCUS · z = 0</text></g>
         <g clip-path="url(#diagram-clip)"><path id="reference-beam"/><path id="beam-area" fill="url(#beam-fill)"/><path id="beam-output" fill="url(#beam-fill)"/><path id="beam-top" class="beam-edge"/><path id="beam-bottom" class="beam-edge"/><g id="photons"></g></g>
-        <g id="laser"><rect x="33" y="125" width="100" height="56" rx="8" class="instrument"/><rect x="126" y="140" width="14" height="26" rx="3" fill="#168e82"/><circle cx="52" cy="143" r="3" fill="#168e82"/><path d="M55 164h50" stroke="#526272" stroke-width="3"/><text x="83" y="211" text-anchor="middle" class="component-label">Laser</text></g>
+        <g id="laser">
+          <path d="M41 181v6h14v-6m54 0v6h14v-6" class="stand"/>
+          <rect x="33" y="125" width="100" height="56" rx="5" class="instrument"/>
+          <path d="M45 134v35m7-35v35m7-35v35m7-35v35" stroke="#78909e" stroke-width="2" opacity=".65"/>
+          <rect x="115" y="132" width="17" height="42" rx="3" fill="#b4c5ce" stroke="#617c8c"/>
+          <rect x="129" y="140" width="12" height="26" rx="3" fill="#405762" stroke="#617c8c"/>
+          <rect x="137" y="145" width="4" height="16" rx="2" fill="#168e82"/>
+          <circle cx="90" cy="145" r="3" fill="#168e82"/>
+          <path d="M81 165h20" stroke="#78909e" stroke-width="1.5"/>
+          <text x="83" y="211" text-anchor="middle" class="component-label">Laser</text>
+        </g>
         <g id="lens"><ellipse cx="196" cy="153" rx="12" ry="73" fill="url(#glass)" stroke="#5f859a" stroke-width="1.5"/><path d="M196 228v13m-20 0h40" class="stand"/><text x="196" y="272" text-anchor="middle" class="component-label">Lens</text></g>
         <g id="sample"><rect x="-8" y="105" width="16" height="96" rx="2" fill="#8a6bb4" fill-opacity=".35" stroke="#c3acf7" stroke-width="1.5"/><path d="M0 204v28m-18 0h36" stroke="#8a6bb4" stroke-width="2"/><text x="0" y="91" text-anchor="middle" class="sample-label">Sample</text><text id="sample-position" x="0" y="259" text-anchor="middle" class="small-label"></text></g>
         <g id="aperture"><path d="M758 72v65m0 32v65" stroke="#6c8490" stroke-width="9"/><text x="758" y="272" text-anchor="middle" class="component-label">Aperture</text></g>

@@ -106,7 +106,7 @@
     $('reference-beam').setAttribute('d','M'+ref.join('L'));
     $('sample').setAttribute('transform',`translate(${sx},0)`);
     $('sample').style.opacity=visibility();
-    $('sample-position').textContent=`z = ${(x*derived.rayleigh*1000).toFixed(2)} mm`;
+    $('sample-position').textContent=`z = ${Number((x*derived.rayleigh*1000).toFixed(2))} mm`;
     $('sample-intensity').textContent=`I(0,z) / I₀ = ${M.incident(x).toFixed(3)} · Transmitted = ${(100*response.openFlux).toFixed(1)}% · Absorbed = ${(100*(1-response.openFlux)).toFixed(1)}%`;
     $('aperture-throughput').textContent=`Detected power / Pin = ${(response.flux*derived.linearTransmission*100).toFixed(1)}%`;
     $('focus-zone').style.opacity='1';
