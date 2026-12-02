@@ -109,7 +109,7 @@
     $('sample-position').textContent=`z = ${(x*derived.rayleigh*1000).toFixed(2)} mm`;
     $('sample-intensity').textContent=`I(0,z) / I₀ = ${M.incident(x).toFixed(3)} · Transmitted = ${(100*response.openFlux).toFixed(1)}% · Absorbed = ${(100*(1-response.openFlux)).toFixed(1)}%`;
     $('aperture-throughput').textContent=`Detected power / Pin = ${(response.flux*derived.linearTransmission*100).toFixed(1)}%`;
-    $('focus-zone').style.opacity=state.time<7?'1':'.3';
+    $('focus-zone').style.opacity='1';
     $('aperture').querySelector('path').setAttribute('d',`M758 72V${153-drawnRadius}M758 ${153+drawnRadius}V234`);
     $('aperture').style.opacity=state.aperture==='open'?'0':'1';
     $('post-aperture-clip').setAttribute('y',state.aperture==='open'?36:153-drawnRadius);
