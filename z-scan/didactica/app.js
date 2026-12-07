@@ -15,6 +15,7 @@
   const duration = 42, particleCount = 180, flightLength = 718, particleSpeed = 240;
   const state = {time: 0, playing: false, speed: 1, material: 1, order: 0, absorption: 'none', aperture: 'closed', radius: 16};
   state.strength = 0.5;
+  state.multiphotonLoss = 0.4;
   state.rayleighMM = 1.5;
   state.zMinMM = -10;
   state.zMaxMM = 10;
@@ -24,7 +25,7 @@
   function updateInteraction() {
     derived = {
       phase: state.material * 0.5 * state.strength,
-      loss: state.order ? 0.8 * state.strength : 0,
+      loss: state.order ? state.multiphotonLoss : 0,
       rayleigh: state.rayleighMM / 1000,
       radius: M.collectionRadius(state.apertureDiameterMM),
       linearTransmission: 1
@@ -180,7 +181,7 @@
     const opts={...options(),visibility:1,opticalDepth:state.absorption==='saturable'?0.7:state.absorption==='linear'?0.7*state.strength:0};
     const key=JSON.stringify([opts,state.rayleighMM,state.zMinMM,state.zMaxMM,state.aperture==='closed'?state.graphView:'oa']);
     if(curveCache.key!==key) {
-      curveCache={key,settings:{detection:state.aperture,graphView:state.graphView,n2:state.material,absorption:state.absorption,strength:state.strength,rayleighMM:state.rayleighMM,diameterMM:state.apertureDiameterMM,zMinMM:state.zMinMM,zMaxMM:state.zMaxMM},points:Array.from({length:401},(_,i) => {
+      curveCache={key,settings:{detection:state.aperture,graphView:state.graphView,n2:state.material,absorption:state.absorption,strength:state.strength,multiphotonLoss:state.multiphotonLoss,rayleighMM:state.rayleighMM,diameterMM:state.apertureDiameterMM,zMinMM:state.zMinMM,zMaxMM:state.zMaxMM},points:Array.from({length:401},(_,i) => {
         const x=state.zMinMM+(state.zMaxMM-state.zMinMM)*i/400,r=M.response(x/state.rayleighMM,opts);
         return {x,y:M.displayedTransmission(r,opts.aperture,state.graphView),rawNormalized:r.transmission,oaNormalized:r.openFlux/r.referenceTransmission,openFlux:r.openFlux,detectedFlux:r.flux,referenceCollection:opts.aperture==='open'?1:r.baseline};
       })};
@@ -227,7 +228,7 @@
       const item=document.createElement('span');
       item.className='run-key';item.style.setProperty('--run-color',run.color);
       const s=run.settings;
-      item.textContent=`Run ${run.id} · ${s.detection==='open'?'OA':s.graphView==='ca'?'CA':'CA/OA'} · n₂ ${s.n2>0?'+':s.n2<0?'−':'0'} · ${s.absorption} · ${Math.round(100*s.strength)}% · zᵣ ${s.rayleighMM.toFixed(2)} mm · z [${s.zMinMM}, ${s.zMaxMM}] mm${s.detection==='closed'?' · Ø '+s.diameterMM.toFixed(2)+' mm':''}`;
+      item.textContent=`Run ${run.id} · ${s.detection==='open'?'OA':s.graphView==='ca'?'CA':'CA/OA'} · n₂ ${s.n2>0?'+':s.n2<0?'−':'0'} · ${s.absorption} · interaction ${Math.round(100*s.strength)}%${/^[234]$/.test(s.absorption)?' · focal loss '+Math.round(100*s.multiphotonLoss)+'%':''} · zᵣ ${s.rayleighMM.toFixed(2)} mm · z [${s.zMinMM}, ${s.zMaxMM}] mm${s.detection==='closed'?' · Ø '+s.diameterMM.toFixed(2)+' mm':''}`;
       legend.append(item);
     }
     $('clear-runs').disabled=!savedRuns.length;
@@ -243,10 +244,10 @@
     updateRunLegend();setPlaying(false);state.time=35;render();
   });
   $('export-runs').addEventListener('click',()=>{
-    const rows=['run,detection,displayed_quantity,n2_sign,absorption,strength,rayleigh_mm,aperture_diameter_mm,z_mm,z_over_zR,displayed_transmittance,raw_ca_or_oa_normalized,oa_normalized,open_power_over_incident,detected_power_over_incident,reference_collection'];
+    const rows=['run,detection,displayed_quantity,n2_sign,absorption,interaction_strength,multiphoton_focal_loss,rayleigh_mm,aperture_diameter_mm,z_mm,z_over_zR,displayed_transmittance,raw_ca_or_oa_normalized,oa_normalized,open_power_over_incident,detected_power_over_incident,reference_collection'];
     for(const run of [...savedRuns,{...currentRun(),id:'current'}]) {
       const s=run.settings;
-      for(const p of run.points) rows.push([run.id,s.detection,s.detection==='open'?'OA':s.graphView==='ca'?'CA':'CA_over_OA',s.n2,s.absorption,s.strength,s.rayleighMM,s.detection==='closed'?s.diameterMM:'',p.x,p.x/s.rayleighMM,p.y,p.rawNormalized,p.oaNormalized,p.openFlux,p.detectedFlux,p.referenceCollection].map(v=>typeof v==='number'?v.toPrecision(10):v).join(','));
+      for(const p of run.points) rows.push([run.id,s.detection,s.detection==='open'?'OA':s.graphView==='ca'?'CA':'CA_over_OA',s.n2,s.absorption,s.strength,/^[234]$/.test(s.absorption)?s.multiphotonLoss:'',s.rayleighMM,s.detection==='closed'?s.diameterMM:'',p.x,p.x/s.rayleighMM,p.y,p.rawNormalized,p.oaNormalized,p.openFlux,p.detectedFlux,p.referenceCollection].map(v=>typeof v==='number'?v.toPrecision(10):v).join(','));
     }
     const url=URL.createObjectURL(new Blob([rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
     const link=document.createElement('a');link.href=url;link.download='z-scan-runs.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -293,6 +294,9 @@
   $('interaction-strength').addEventListener('input', e => {
     state.strength=Number(e.target.value);refreshControls();
   });
+  $('multiphoton-loss').addEventListener('input', e => {
+    state.multiphotonLoss=Number(e.target.value);refreshControls();
+  });
   $('spatial-width').addEventListener('input', e => {
     state.rayleighMM=Number(e.target.value);drawGrid();refreshControls();
   });
@@ -320,13 +324,18 @@
     const absorbing=state.absorption!=='none';
     const refractive=state.material!==0;
     $('strength-value').textContent=Math.round(state.strength*100)+'%';
+    $('multiphoton-value').textContent=Math.round(state.multiphotonLoss*100)+'%';
+    $('multiphoton-loss').disabled=!state.order;
+    $('multiphoton-detail').textContent=state.order
+      ? 'On-axis focal peak-intensity loss · '+state.order+'PA'
+      : 'Select 2PA, 3PA or 4PA.';
     $('width-value').textContent=state.rayleighMM.toFixed(2)+' mm';
     $('aperture-diameter-value').textContent=state.apertureDiameterMM.toFixed(2)+' mm';
     $('aperture-diameter').disabled=state.aperture==='open';
     const phaseText='ΔΦ₀ = '+derived.phase.toFixed(3)+' rad';
     const absorptionText=saturable?'I₀ / Isat = '+(5*state.strength).toFixed(2)
       : linear?'αL = '+(0.7*state.strength).toFixed(3)
-      : state.order?'Focal on-axis loss = '+(100*derived.loss).toFixed(1)+'%':'';
+      : '';
     $('strength-detail').textContent=[refractive?phaseText:'',absorptionText].filter(Boolean).join(' · ')||'No active interaction';
     $('kerr-equation').toggleAttribute('hidden',!refractive);
     $('absorption-equation').toggleAttribute('hidden',!state.order);
@@ -342,7 +351,7 @@
     $('interaction-detail').textContent=saturable
       ? 'SA uses fixed α₀L = 0.7. Absolute transmission stays below 100%; the low-intensity-normalized curve can exceed 1.'
       : linear?'Uniform linear loss changes the packet flux; normalization removes its constant attenuation.'
-      : state.order&&refractive?'The common strength scales phase and focal absorption together; the selected n₂ sign and absorption mechanism are independent.'
+      : state.order&&refractive?'Refraction and focal multiphoton loss are adjusted independently; absorption also affects the accumulated nonlinear phase.'
       : state.order?'Strength sets the focal on-axis loss. The packet flux follows the integrated Gaussian attenuation.'
       : 'Strength sets the effective phase. The open trace is unity for pure refraction.';
     $('spatial-detail').textContent='zᵣ = '+state.rayleighMM.toFixed(2)+' mm · z = '+state.zMinMM+' to '+state.zMaxMM+' mm';

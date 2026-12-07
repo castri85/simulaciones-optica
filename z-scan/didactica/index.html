@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <title>Z-scan | Sergio C.</title>
-  <link rel="stylesheet" href="styles.css?v=1.4.0">
-  <script src="model.js?v=1.4.0" defer></script>
-  <script src="app.js?v=1.4.0" defer></script>
+  <link rel="stylesheet" href="styles.css?v=1.5.0">
+  <script src="model.js?v=1.5.0" defer></script>
+  <script src="app.js?v=1.5.0" defer></script>
 </head>
 <body>
 <main>
-  <header class="masthead"><span class="brand"><span class="brand-mark">z</span> SERGIO C.</span><div class="header-tools"><span class="version" aria-label="Version 1.4.0">v1.4.0</span><label class="theme-control">Theme <select id="theme" aria-label="Color theme"><option value="light">Light</option><option value="dark">Dark</option></select></label></div></header>
+  <header class="masthead"><span class="brand"><span class="brand-mark">z</span> SERGIO C.</span><div class="header-tools"><span class="version" aria-label="Version 1.5.0">v1.5.0</span><label class="theme-control">Theme <select id="theme" aria-label="Color theme"><option value="light">Light</option><option value="dark">Dark</option></select></label></div></header>
   <section class="intro"><div><h1>Z-scan</h1><p class="intro-text">Refractive and multiphoton response</p></div><span class="format">SPATIAL RESPONSE <span id="scan-summary">42 s / −10 ≤ z ≤ +10 mm</span></span></section>
   <section class="settings" aria-labelledby="settings-heading">
     <h2 class="section-heading" id="settings-heading">Experiment controls</h2>
@@ -19,7 +19,8 @@
     <div class="parameter"><label for="detection-mode">Detection</label><select id="detection-mode"><option value="closed">Closed aperture</option><option value="open">Open aperture</option></select></div>
     <div class="parameter"><label for="response-type">Nonlinear refraction · n₂</label><select id="response-type"><option value="positive">Positive · n₂ &gt; 0</option><option value="negative">Negative · n₂ &lt; 0</option><option value="none">None · n₂ = 0</option></select></div>
     <div class="parameter"><label for="absorption-mode">Absorption</label><select id="absorption-mode"><option value="none">None</option><optgroup label="Linear"><option value="linear">Linear absorption</option></optgroup><optgroup label="Nonlinear"><option value="2">Two-photon · 2PA</option><option value="3">Three-photon · 3PA</option><option value="4">Four-photon · 4PA</option><option value="saturable">Saturable absorption · SA</option></optgroup></select></div>
-    <div class="parameter"><div class="loss-row"><label for="interaction-strength">Interaction strength</label><output id="strength-value">50%</output></div><input id="interaction-strength" type="range" min="0" max="1" step="0.01" value="0.5"><p id="strength-detail"></p></div>
+    <div class="parameter"><div class="loss-row"><label for="interaction-strength">Refraction / linear / SA strength</label><output id="strength-value">50%</output></div><input id="interaction-strength" type="range" min="0" max="1" step="0.01" value="0.5"><p id="strength-detail"></p></div>
+    <div class="parameter"><div class="loss-row"><label for="multiphoton-loss">Multiphoton absorption strength</label><output id="multiphoton-value">40%</output></div><input id="multiphoton-loss" type="range" min="0" max="0.8" step="0.01" value="0.4" aria-describedby="multiphoton-detail" disabled><p id="multiphoton-detail">Select 2PA, 3PA or 4PA.</p></div>
     <div class="parameter"><div class="loss-row"><label for="spatial-width">Rayleigh length · zᵣ</label><output id="width-value">1.50 mm</output></div><input id="spatial-width" type="range" min="0.5" max="3" step="0.05" value="1.5"></div>
     <div class="parameter aperture-parameter"><div class="loss-row"><label for="aperture-diameter">Collection aperture · diameter</label><output id="aperture-diameter-value" for="aperture-diameter">1.00 mm</output></div><input id="aperture-diameter" type="range" min="0.1" max="4" step="0.05" value="1" aria-describedby="collection-value collection-power"><p id="collection-value">Reference collection S = 25.0%</p><p id="collection-power">Detected now: 25.0% of incident power</p></div>
     <div class="parameter scan-range"><div class="scan-heading">Scan range · z (mm)</div><div class="scan-fields"><label for="z-min">Start<input id="z-min" type="number" min="-20" max="20" step="any" value="-10" aria-describedby="range-status"></label><label for="z-max">End<input id="z-max" type="number" min="-20" max="20" step="any" value="10" aria-describedby="range-status"></label><button id="apply-range" type="button">Apply</button></div><p id="range-status" aria-live="polite">Range: −20 to 20 mm; minimum span: 0.1 mm.</p></div>
