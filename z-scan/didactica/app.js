@@ -41,7 +41,7 @@
   const options = () => ({opticalDepth: (state.absorption==='saturable'?0.7:state.absorption==='linear'?0.7*state.strength:0)*visibility(), saturation: state.absorption==='saturable', saturationRatio:5*state.strength, radius: derived.radius, phase: Math.abs(derived.phase), intensity: 1, sign: state.material, order: state.order, loss: derived.loss, aperture: state.aperture, visibility: visibility(), pulsed:true});
   let chartWidth = 600, chartMinimum = 0.9, chartMaximum = 1.1;
   const chartX = z => 59+(z-state.zMinMM)/(state.zMaxMM-state.zMinMM)*(chartWidth-78);
-  const chartY = y => 138-(y-chartMinimum)/(chartMaximum-chartMinimum)*119;
+  const chartY = y => 288-(y-chartMinimum)/(chartMaximum-chartMinimum)*269;
   function svgNode(tag, attrs, parent) {
     const node = document.createElementNS(NS,tag);
     Object.entries(attrs).forEach(([k,v]) => node.setAttribute(k,v));
@@ -49,18 +49,19 @@
   }
   function drawGrid() {
     const grid = $('chart-grid'); grid.replaceChildren();
-    Array.from({length:7},(_,i)=>chartMinimum+i*(chartMaximum-chartMinimum)/6).forEach(t => {
+    Array.from({length:9},(_,i)=>chartMinimum+i*(chartMaximum-chartMinimum)/8).forEach(t => {
       svgNode('line',{x1:59,x2:chartWidth-19,y1:chartY(t),y2:chartY(t),stroke:'#cad6dd','stroke-width':1,'stroke-dasharray':t===1?'4 4':'0'},grid);
-      const label=svgNode('text',{x:49,y:chartY(t)+4,'text-anchor':'end',class:'chart-label'},grid); label.textContent=t.toFixed(2);
+      const label=svgNode('text',{x:49,y:chartY(t)+4,'text-anchor':'end',class:'chart-label'},grid); label.textContent=t.toFixed(chartMaximum-chartMinimum<0.15?3:2);
     });
     const tickCount=chartWidth<400?2:4, span=state.zMaxMM-state.zMinMM;
     const digits=span<1?3:2;
     for(let i=0;i<=tickCount;i++) {
       const z=state.zMinMM+span*i/tickCount;
-      svgNode('text',{x:chartX(z),y:155,'text-anchor':'middle',class:'chart-label'},grid).textContent=Number(z.toFixed(digits));
+      svgNode('text',{x:chartX(z),y:305,'text-anchor':'middle',class:'chart-label'},grid).textContent=Number(z.toFixed(digits));
     }
-    if(state.zMinMM<=0&&state.zMaxMM>=0) svgNode('line',{x1:chartX(0),x2:chartX(0),y1:19,y2:138,stroke:'#cad6dd','stroke-width':1},grid);
-    svgNode('rect',{x:59,y:19,width:chartWidth-78,height:119,fill:'none',stroke:'#cad6dd','stroke-width':1},grid);
+    if(state.zMinMM<=0&&state.zMaxMM>=0) svgNode('line',{x1:chartX(0),x2:chartX(0),y1:19,y2:288,stroke:'#cad6dd','stroke-width':1},grid);
+    svgNode('rect',{x:59,y:19,width:chartWidth-78,height:269,fill:'none',stroke:'#cad6dd','stroke-width':1},grid);
+    if(chartMinimum<=1&&chartMaximum>=1) svgNode('line',{x1:59,x2:chartWidth-19,y1:chartY(1),y2:chartY(1),stroke:'#cad6dd','stroke-width':1,'stroke-dasharray':'4 4'},grid);
   }
   const particles = Array.from({length:particleCount},() => svgNode('circle',{r:1.45,fill:'#118c80',opacity:0.8},$('photons')));
   const chapters = ['REFERENCE','SAMPLE','TRANSLATION','RESPONSE'];
@@ -194,9 +195,10 @@
     const values = [current,...savedRuns].flatMap(run=>run.points.map(p=>p.y));
     values.push(1, displayed);
     const low = Math.min(...values), high = Math.max(...values);
-    const padding = Math.max(0.05, (high - low) * 0.08);
-    const maximum = Math.ceil((Math.max(Math.abs(low), Math.abs(high)) + padding) * 20) / 20;
-    const minimum = Math.max(0, Math.floor((low - padding) * 20) / 20);
+    const padding = Math.max(0.005, (high - low) * 0.05);
+    const step = Math.pow(10,Math.floor(Math.log10(high-low+2*padding))-1);
+    const maximum = Math.ceil((high+padding)/step)*step;
+    const minimum = Math.max(0, Math.floor((low-padding)/step)*step);
     if (minimum !== chartMinimum || maximum !== chartMaximum) {
       chartMinimum = minimum; chartMaximum = maximum; drawGrid();
     }
@@ -228,7 +230,7 @@
       const item=document.createElement('span');
       item.className='run-key';item.style.setProperty('--run-color',run.color);
       const s=run.settings;
-      item.textContent=`Run ${run.id} · ${s.detection==='open'?'OA':s.graphView==='ca'?'CA':'CA/OA'} · n₂ ${s.n2>0?'+':s.n2<0?'−':'0'} · ${s.absorption} · interaction ${Math.round(100*s.strength)}%${/^[234]$/.test(s.absorption)?' · focal loss '+Math.round(100*s.multiphotonLoss)+'%':''} · zᵣ ${s.rayleighMM.toFixed(2)} mm · z [${s.zMinMM}, ${s.zMaxMM}] mm${s.detection==='closed'?' · Ø '+s.diameterMM.toFixed(2)+' mm':''}`;
+      item.textContent=`Run ${run.id} · ${s.detection==='open'?'OA':s.graphView==='ca'?'CA':'CA/OA'} · n₂ ${s.n2>0?'+':s.n2<0?'−':'0'} · ${s.absorption} · interaction ${Math.round(100*s.strength)}%${/^[234]$/.test(s.absorption)?' · focal loss '+Number((100*s.multiphotonLoss).toFixed(1))+'%':''} · zᵣ ${s.rayleighMM.toFixed(2)} mm · z [${s.zMinMM}, ${s.zMaxMM}] mm${s.detection==='closed'?' · Ø '+s.diameterMM.toFixed(2)+' mm':''}`;
       legend.append(item);
     }
     $('clear-runs').disabled=!savedRuns.length;
@@ -324,7 +326,7 @@
     const absorbing=state.absorption!=='none';
     const refractive=state.material!==0;
     $('strength-value').textContent=Math.round(state.strength*100)+'%';
-    $('multiphoton-value').textContent=Math.round(state.multiphotonLoss*100)+'%';
+    $('multiphoton-value').textContent=Number((state.multiphotonLoss*100).toFixed(1))+'%';
     $('multiphoton-loss').disabled=!state.order;
     $('multiphoton-detail').textContent=state.order
       ? 'On-axis focal peak-intensity loss · '+state.order+'PA'
@@ -373,7 +375,7 @@
     requestAnimationFrame(tick);
   }
   const resizeChart=new ResizeObserver(() => {
-    chartWidth=Math.max(230,$('chart').clientWidth);$('chart').setAttribute('viewBox',`0 0 ${chartWidth} 180`);
+    chartWidth=Math.max(230,$('chart').clientWidth);$('chart').setAttribute('viewBox',`0 0 ${chartWidth} 330`);
     $('chart').querySelector('clipPath rect').setAttribute('width',chartWidth-78);
     $('chart').querySelector('text[text-anchor="middle"]').setAttribute('x',chartWidth/2+20);
     drawGrid();render();

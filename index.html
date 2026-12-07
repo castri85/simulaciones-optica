@@ -274,13 +274,14 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
 .graph-view-control select { min-height:48px; min-width:8rem; padding:.55rem .75rem; color:var(--text); background:var(--field-surface); border:1px solid var(--field-border); border-radius:7px; font-size:1rem; }
 .graph-view-control select:disabled { opacity:.6; cursor:default; }
 #graph-view-note { font-size:.8125rem; color:var(--muted); }
+#chart { height:330px; max-height:none; }
 </style>
   
   
 </head>
 <body>
 <main>
-  <header class="masthead"><span class="brand"><span class="brand-mark">z</span> SERGIO C.</span><div class="header-tools"><span class="version" aria-label="Version 1.5.0">v1.5.0</span><label class="theme-control">Theme <select id="theme" aria-label="Color theme"><option value="light">Light</option><option value="dark">Dark</option></select></label></div></header>
+  <header class="masthead"><span class="brand"><span class="brand-mark">z</span> SERGIO C.</span><div class="header-tools"><span class="version" aria-label="Version 1.6.0">v1.6.0</span><label class="theme-control">Theme <select id="theme" aria-label="Color theme"><option value="light">Light</option><option value="dark">Dark</option></select></label></div></header>
   <section class="intro"><div><h1>Z-scan</h1><p class="intro-text">Refractive and multiphoton response</p></div><span class="format">SPATIAL RESPONSE <span id="scan-summary">42 s / −10 ≤ z ≤ +10 mm</span></span></section>
   <section class="settings" aria-labelledby="settings-heading">
     <h2 class="section-heading" id="settings-heading">Experiment controls</h2>
@@ -289,7 +290,7 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
     <div class="parameter"><label for="response-type">Nonlinear refraction · n₂</label><select id="response-type"><option value="positive">Positive · n₂ &gt; 0</option><option value="negative">Negative · n₂ &lt; 0</option><option value="none">None · n₂ = 0</option></select></div>
     <div class="parameter"><label for="absorption-mode">Absorption</label><select id="absorption-mode"><option value="none">None</option><optgroup label="Linear"><option value="linear">Linear absorption</option></optgroup><optgroup label="Nonlinear"><option value="2">Two-photon · 2PA</option><option value="3">Three-photon · 3PA</option><option value="4">Four-photon · 4PA</option><option value="saturable">Saturable absorption · SA</option></optgroup></select></div>
     <div class="parameter"><div class="loss-row"><label for="interaction-strength">Refraction / linear / SA strength</label><output id="strength-value">50%</output></div><input id="interaction-strength" type="range" min="0" max="1" step="0.01" value="0.5"><p id="strength-detail"></p></div>
-    <div class="parameter"><div class="loss-row"><label for="multiphoton-loss">Multiphoton absorption strength</label><output id="multiphoton-value">40%</output></div><input id="multiphoton-loss" type="range" min="0" max="0.8" step="0.01" value="0.4" aria-describedby="multiphoton-detail" disabled><p id="multiphoton-detail">Select 2PA, 3PA or 4PA.</p></div>
+    <div class="parameter"><div class="loss-row"><label for="multiphoton-loss">Multiphoton absorption strength</label><output id="multiphoton-value">40%</output></div><input id="multiphoton-loss" type="range" min="0" max="0.8" step="0.001" value="0.4" aria-describedby="multiphoton-detail" disabled><p id="multiphoton-detail">Select 2PA, 3PA or 4PA.</p></div>
     <div class="parameter"><div class="loss-row"><label for="spatial-width">Rayleigh length · zᵣ</label><output id="width-value">1.50 mm</output></div><input id="spatial-width" type="range" min="0.5" max="3" step="0.05" value="1.5"></div>
     <div class="parameter aperture-parameter"><div class="loss-row"><label for="aperture-diameter">Collection aperture · diameter</label><output id="aperture-diameter-value" for="aperture-diameter">1.00 mm</output></div><input id="aperture-diameter" type="range" min="0.1" max="4" step="0.05" value="1" aria-describedby="collection-value collection-power"><p id="collection-value">Reference collection S = 25.0%</p><p id="collection-power">Detected now: 25.0% of incident power</p></div>
     <div class="parameter scan-range"><div class="scan-heading">Scan range · z (mm)</div><div class="scan-fields"><label for="z-min">Start<input id="z-min" type="number" min="-20" max="20" step="any" value="-10" aria-describedby="range-status"></label><label for="z-max">End<input id="z-max" type="number" min="-20" max="20" step="any" value="10" aria-describedby="range-status"></label><button id="apply-range" type="button">Apply</button></div><p id="range-status" aria-live="polite">Range: −20 to 20 mm; minimum span: 0.1 mm.</p></div>
@@ -332,7 +333,7 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
       </svg>
     </div>
     <div class="readouts">
-      <div class="curve-panel"><div class="graph-view-control"><label for="graph-view">Graph view</label><select id="graph-view" aria-describedby="graph-view-note"><option value="ratio">CA / OA</option><option value="ca">CA</option></select><span id="graph-view-note">Choose normalized CA or CA/OA.</span></div><div class="panel-label"><span id="chart-title">CLOSED / OPEN TRANSMITTANCE</span><span id="transmission-value">T_CA / T_OA = 1.000</span></div><svg id="chart" viewBox="0 0 600 180" role="img" aria-label="CA divided by OA versus sample position"><defs><clipPath id="chart-clip"><rect x="59" y="19" width="522" height="119"/></clipPath></defs><g id="chart-grid"></g><g id="comparison-curves"></g><path id="curve-ghost"/><path id="curve" clip-path="url(#chart-clip)"/><line id="chart-cursor" y1="19" y2="138"/><circle id="chart-point" r="5"/><text x="320" y="174" text-anchor="middle" class="chart-label">Sample position · z (mm)</text><text id="chart-y-label" x="16" y="80" transform="rotate(-90 16 80)" text-anchor="middle" class="chart-label">T_CA / T_OA</text></svg><div class="run-actions" role="group" aria-label="Run comparison"><button id="keep-run" type="button">＋ Keep run</button><button id="clear-runs" type="button">↻ Reset curves</button><button id="export-runs" type="button">↓ Export CSV</button></div><div id="run-legend" aria-live="polite" class="run-legend"></div></div>
+      <div class="curve-panel"><div class="graph-view-control"><label for="graph-view">Graph view</label><select id="graph-view" aria-describedby="graph-view-note"><option value="ratio">CA / OA</option><option value="ca">CA</option></select><span id="graph-view-note">Choose normalized CA or CA/OA.</span></div><div class="panel-label"><span id="chart-title">CLOSED / OPEN TRANSMITTANCE</span><span id="transmission-value">T_CA / T_OA = 1.000</span></div><svg id="chart" viewBox="0 0 600 330" role="img" aria-label="CA divided by OA versus sample position"><defs><clipPath id="chart-clip"><rect x="59" y="19" width="522" height="269"/></clipPath></defs><g id="chart-grid"></g><g id="comparison-curves"></g><path id="curve-ghost"/><path id="curve" clip-path="url(#chart-clip)"/><line id="chart-cursor" y1="19" y2="288"/><circle id="chart-point" r="5"/><text x="320" y="324" text-anchor="middle" class="chart-label">Sample position · z (mm)</text><text id="chart-y-label" x="16" y="154" transform="rotate(-90 16 154)" text-anchor="middle" class="chart-label">T_CA / T_OA</text></svg><div class="run-actions" role="group" aria-label="Run comparison"><button id="keep-run" type="button">＋ Keep run</button><button id="clear-runs" type="button">↻ Reset curves</button><button id="export-runs" type="button">↓ Export CSV</button></div><div id="run-legend" aria-live="polite" class="run-legend"></div></div>
       <div class="spot-panel"><div class="panel-label">TRANSVERSE INTENSITY</div><canvas id="spot" width="320" height="160" aria-label="Transverse intensity profile and aperture boundary"></canvas><div class="spot-legend"><span class="ring-icon"></span> Aperture boundary</div><p id="aperture-throughput" class="throughput"></p></div>
     </div>
     <div class="narration" aria-live="polite" aria-atomic="true"><span id="scene-number">01</span><div><h2 id="scene-title">Gaussian reference</h2><p id="scene-copy">I(0,z) / I₀ = [1 + (z / zᵣ)²]⁻¹</p></div></div>
@@ -626,7 +627,7 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
   const options = () => ({opticalDepth: (state.absorption==='saturable'?0.7:state.absorption==='linear'?0.7*state.strength:0)*visibility(), saturation: state.absorption==='saturable', saturationRatio:5*state.strength, radius: derived.radius, phase: Math.abs(derived.phase), intensity: 1, sign: state.material, order: state.order, loss: derived.loss, aperture: state.aperture, visibility: visibility(), pulsed:true});
   let chartWidth = 600, chartMinimum = 0.9, chartMaximum = 1.1;
   const chartX = z => 59+(z-state.zMinMM)/(state.zMaxMM-state.zMinMM)*(chartWidth-78);
-  const chartY = y => 138-(y-chartMinimum)/(chartMaximum-chartMinimum)*119;
+  const chartY = y => 288-(y-chartMinimum)/(chartMaximum-chartMinimum)*269;
   function svgNode(tag, attrs, parent) {
     const node = document.createElementNS(NS,tag);
     Object.entries(attrs).forEach(([k,v]) => node.setAttribute(k,v));
@@ -634,18 +635,19 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
   }
   function drawGrid() {
     const grid = $('chart-grid'); grid.replaceChildren();
-    Array.from({length:7},(_,i)=>chartMinimum+i*(chartMaximum-chartMinimum)/6).forEach(t => {
+    Array.from({length:9},(_,i)=>chartMinimum+i*(chartMaximum-chartMinimum)/8).forEach(t => {
       svgNode('line',{x1:59,x2:chartWidth-19,y1:chartY(t),y2:chartY(t),stroke:'#cad6dd','stroke-width':1,'stroke-dasharray':t===1?'4 4':'0'},grid);
-      const label=svgNode('text',{x:49,y:chartY(t)+4,'text-anchor':'end',class:'chart-label'},grid); label.textContent=t.toFixed(2);
+      const label=svgNode('text',{x:49,y:chartY(t)+4,'text-anchor':'end',class:'chart-label'},grid); label.textContent=t.toFixed(chartMaximum-chartMinimum<0.15?3:2);
     });
     const tickCount=chartWidth<400?2:4, span=state.zMaxMM-state.zMinMM;
     const digits=span<1?3:2;
     for(let i=0;i<=tickCount;i++) {
       const z=state.zMinMM+span*i/tickCount;
-      svgNode('text',{x:chartX(z),y:155,'text-anchor':'middle',class:'chart-label'},grid).textContent=Number(z.toFixed(digits));
+      svgNode('text',{x:chartX(z),y:305,'text-anchor':'middle',class:'chart-label'},grid).textContent=Number(z.toFixed(digits));
     }
-    if(state.zMinMM<=0&&state.zMaxMM>=0) svgNode('line',{x1:chartX(0),x2:chartX(0),y1:19,y2:138,stroke:'#cad6dd','stroke-width':1},grid);
-    svgNode('rect',{x:59,y:19,width:chartWidth-78,height:119,fill:'none',stroke:'#cad6dd','stroke-width':1},grid);
+    if(state.zMinMM<=0&&state.zMaxMM>=0) svgNode('line',{x1:chartX(0),x2:chartX(0),y1:19,y2:288,stroke:'#cad6dd','stroke-width':1},grid);
+    svgNode('rect',{x:59,y:19,width:chartWidth-78,height:269,fill:'none',stroke:'#cad6dd','stroke-width':1},grid);
+    if(chartMinimum<=1&&chartMaximum>=1) svgNode('line',{x1:59,x2:chartWidth-19,y1:chartY(1),y2:chartY(1),stroke:'#cad6dd','stroke-width':1,'stroke-dasharray':'4 4'},grid);
   }
   const particles = Array.from({length:particleCount},() => svgNode('circle',{r:1.45,fill:'#118c80',opacity:0.8},$('photons')));
   const chapters = ['REFERENCE','SAMPLE','TRANSLATION','RESPONSE'];
@@ -779,9 +781,10 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
     const values = [current,...savedRuns].flatMap(run=>run.points.map(p=>p.y));
     values.push(1, displayed);
     const low = Math.min(...values), high = Math.max(...values);
-    const padding = Math.max(0.05, (high - low) * 0.08);
-    const maximum = Math.ceil((Math.max(Math.abs(low), Math.abs(high)) + padding) * 20) / 20;
-    const minimum = Math.max(0, Math.floor((low - padding) * 20) / 20);
+    const padding = Math.max(0.005, (high - low) * 0.05);
+    const step = Math.pow(10,Math.floor(Math.log10(high-low+2*padding))-1);
+    const maximum = Math.ceil((high+padding)/step)*step;
+    const minimum = Math.max(0, Math.floor((low-padding)/step)*step);
     if (minimum !== chartMinimum || maximum !== chartMaximum) {
       chartMinimum = minimum; chartMaximum = maximum; drawGrid();
     }
@@ -813,7 +816,7 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
       const item=document.createElement('span');
       item.className='run-key';item.style.setProperty('--run-color',run.color);
       const s=run.settings;
-      item.textContent=`Run ${run.id} · ${s.detection==='open'?'OA':s.graphView==='ca'?'CA':'CA/OA'} · n₂ ${s.n2>0?'+':s.n2<0?'−':'0'} · ${s.absorption} · interaction ${Math.round(100*s.strength)}%${/^[234]$/.test(s.absorption)?' · focal loss '+Math.round(100*s.multiphotonLoss)+'%':''} · zᵣ ${s.rayleighMM.toFixed(2)} mm · z [${s.zMinMM}, ${s.zMaxMM}] mm${s.detection==='closed'?' · Ø '+s.diameterMM.toFixed(2)+' mm':''}`;
+      item.textContent=`Run ${run.id} · ${s.detection==='open'?'OA':s.graphView==='ca'?'CA':'CA/OA'} · n₂ ${s.n2>0?'+':s.n2<0?'−':'0'} · ${s.absorption} · interaction ${Math.round(100*s.strength)}%${/^[234]$/.test(s.absorption)?' · focal loss '+Number((100*s.multiphotonLoss).toFixed(1))+'%':''} · zᵣ ${s.rayleighMM.toFixed(2)} mm · z [${s.zMinMM}, ${s.zMaxMM}] mm${s.detection==='closed'?' · Ø '+s.diameterMM.toFixed(2)+' mm':''}`;
       legend.append(item);
     }
     $('clear-runs').disabled=!savedRuns.length;
@@ -909,7 +912,7 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
     const absorbing=state.absorption!=='none';
     const refractive=state.material!==0;
     $('strength-value').textContent=Math.round(state.strength*100)+'%';
-    $('multiphoton-value').textContent=Math.round(state.multiphotonLoss*100)+'%';
+    $('multiphoton-value').textContent=Number((state.multiphotonLoss*100).toFixed(1))+'%';
     $('multiphoton-loss').disabled=!state.order;
     $('multiphoton-detail').textContent=state.order
       ? 'On-axis focal peak-intensity loss · '+state.order+'PA'
@@ -958,7 +961,7 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
     requestAnimationFrame(tick);
   }
   const resizeChart=new ResizeObserver(() => {
-    chartWidth=Math.max(230,$('chart').clientWidth);$('chart').setAttribute('viewBox',`0 0 ${chartWidth} 180`);
+    chartWidth=Math.max(230,$('chart').clientWidth);$('chart').setAttribute('viewBox',`0 0 ${chartWidth} 330`);
     $('chart').querySelector('clipPath rect').setAttribute('width',chartWidth-78);
     $('chart').querySelector('text[text-anchor="middle"]').setAttribute('x',chartWidth/2+20);
     drawGrid();render();

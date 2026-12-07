@@ -267,3 +267,4 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
 .graph-view-control select { min-height:48px; min-width:8rem; padding:.55rem .75rem; color:var(--text); background:var(--field-surface); border:1px solid var(--field-border); border-radius:7px; font-size:1rem; }
 .graph-view-control select:disabled { opacity:.6; cursor:default; }
 #graph-view-note { font-size:.8125rem; color:var(--muted); }
+#chart { height:330px; max-height:none; }
