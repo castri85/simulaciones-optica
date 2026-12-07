@@ -7,7 +7,7 @@ for(const order of [0,2,3,4]) for(const sign of [-1,0,1]) for(const aperture of 
   const options={order,sign,aperture,loss:.55};
   const r=M.response(x,options);
   let accepted=0;
-  for(const p of packets) if(p.absorptionDraw<M.survival(p.u,x,order,.55) && (aperture==='open'||p.u<r.acceptance)) accepted++;
+  for(const p of packets) if(p.absorptionDraw<M.packetTransmission(p.u,x,options) && (aperture==='open'||p.collectionDraw<r.acceptance)) accepted++;
   const measured=accepted/N, error=Math.abs(measured-r.flux);
   maxError=Math.max(maxError,error);cases++;
   assert.ok(error<.002,`Packet flux mismatch: ${JSON.stringify({options,x,measured,predicted:r.flux})}`);
@@ -35,7 +35,7 @@ for(const order of [2,3,4]) {
 const q=1/.45-1;
 assert.ok(Math.abs(M.response(0,{order:2,loss:.55,aperture:'open'}).flux-Math.log1p(q)/q)<1e-8);
 assert.equal(M.incident(0),1);assert.equal(M.incident(4),1/17);
-for(const sign of [-1,0,1])assert.ok(Math.abs(M.response(-.858,{sign}).transmission+M.response(.858,{sign}).transmission-2)<1e-12);
+for(const sign of [-1,0,1])assert.ok(Math.abs(M.response(-.858,{sign}).transmission-M.response(.858,{sign:-sign}).transmission)<1e-12);
 console.log(`PASS: ${cases} cases × ${N.toLocaleString('en-US')} packets; maximum flux error ${(100*maxError).toFixed(3)} percentage points.`);
 console.log('PASS: analytic 2PA integral, quadrature convergence, central loss, symmetry and power bounds.');
 const referenceParameters = {
@@ -90,7 +90,51 @@ for(const settings of [
 ]) {
   const r=M.response(0,settings);
   const fraction=packets.filter(p=>p.absorptionDraw<M.radialTransmission(p.u,0,settings)
-    &&(settings.aperture==='open'||p.u<r.acceptance)).length/N;
+    &&(settings.aperture==='open'||p.collectionDraw<r.acceptance)).length/N;
   assert.ok(Math.abs(fraction-r.flux)<0.002);
 }
 console.log('PASS: independent detection/sign/absorption, saturable peak, linear normalization and packet power conservation.');
+
+// Physical aperture diameter: preserve the original reference and vary collection only.
+assert.ok(Math.abs(M.response(0,{radius:M.collectionRadius(1)}).baseline-0.25)<1e-12);
+for (const settings of [
+  {sign:1,phase:0.5},
+  {sign:-1,phase:0.5,order:3,loss:0.6},
+  {sign:0,saturation:true,saturationRatio:5,opticalDepth:0.7}
+]) for (const x of [-1,0,1]) {
+  let previousFlux = 0;
+  for (const diameter of [0.1,0.5,1,2,4]) {
+    const radius = M.collectionRadius(diameter);
+    const response = M.response(x,{...settings,radius,aperture:'closed'});
+    const open = M.response(x,{...settings,radius,aperture:'open'});
+    const expectedBaseline = 1-Math.exp(-2*(diameter/2/M.referenceBeamRadiusMM)**2);
+    assert.ok(Math.abs(response.baseline-expectedBaseline)<1e-12);
+    assert.ok(response.flux>=previousFlux-1e-12 && response.flux<=open.flux+1e-12);
+    assert.ok(Math.abs(open.flux-M.response(x,{...settings,aperture:'open'}).flux)<1e-12);
+    const measured=packets.filter(p=>p.absorptionDraw<M.radialTransmission(p.u,x,settings) && p.collectionDraw<response.acceptance).length/N;
+    assert.ok(Math.abs(measured-response.flux)<0.002);
+    previousFlux=response.flux;
+  }
+}
+const narrow=M.response(0.858,{sign:1,phase:0.5,radius:M.collectionRadius(0.1)});
+const wide=M.response(0.858,{sign:1,phase:0.5,radius:M.collectionRadius(4)});
+assert.ok(Math.abs(wide.transmission-1)<Math.abs(narrow.transmission-1));
+console.log('PASS: variable physical aperture, reference normalization, packet acceptance and open-aperture invariance.');
+
+// NLO report reference: finite circular aperture S=.50 and Gaussian temporal pulse.
+const halfRadius=M.width(1)*Math.sqrt(Math.log(2)/2);
+const reference=Array.from({length:401},(_,i)=>M.response(-4+i/50,{phase:.25,pulsed:true,radius:halfRadius}).transmission);
+assert.ok(Math.abs(Math.min(...reference)-.9700)<.0002);
+assert.ok(Math.abs(Math.max(...reference)-1.0283)<.0002);
+const tinyRadius=M.width(1)*Math.sqrt(-Math.log1p(-1e-5)/2);
+for(const x of [-20,-4,-1,0,1,4,20]) {
+  const result=M.response(x,{phase:1e-4,pulsed:true,radius:tinyRadius}).transmission;
+  const expected=1+4e-4*x/(Math.SQRT2*(1+x*x)*(9+x*x));
+  assert.ok(Math.abs(result-expected)<2e-8);
+}
+for(const x of [-2,0,2])for(const settings of [{phase:.25,order:2,loss:.4},{phase:.25,order:4,loss:.8},{phase:.25,saturation:true,opticalDepth:.7,saturationRatio:5}]) {
+  const open=M.response(x,{...settings,pulsed:true,aperture:'open'});
+  const broad=M.response(x,{...settings,pulsed:true,radius:M.width(1)*4});
+  assert.ok(Math.abs(broad.transmission-open.transmission)<.002);
+}
+console.log('PASS: NLO report finite-aperture benchmark, infinitesimal-aperture limit and near-open energy conservation.');

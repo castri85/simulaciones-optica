@@ -2,20 +2,31 @@
 (() => {
   const M = window.ZScanModel;
   const $ = id => document.getElementById(id);
+  let darkTheme = false;
+  function setTheme(theme) {
+    darkTheme = theme === 'dark';
+    document.documentElement.dataset.theme = darkTheme ? 'dark' : 'light';
+    $('theme').value = darkTheme ? 'dark' : 'light';
+    document.querySelector('meta[name="theme-color"]').content = darkTheme ? '#101722' : '#ffffff';
+    try { localStorage.setItem('zscan-theme', $('theme').value); } catch {}
+  }
+  try { setTheme(localStorage.getItem('zscan-theme')); } catch { setTheme('light'); }
   const NS = 'http://www.w3.org/2000/svg';
   const duration = 42, particleCount = 180, flightLength = 718, particleSpeed = 240;
   const state = {time: 0, playing: false, speed: 1, material: 1, order: 0, absorption: 'none', aperture: 'closed', radius: 16};
   state.strength = 0.5;
   state.rayleighMM = 1.5;
+  state.apertureDiameterMM = M.referenceApertureDiameterMM;
   let derived;
   function updateInteraction() {
     derived = {
       phase: state.material * 0.5 * state.strength,
       loss: state.order ? 0.8 * state.strength : 0,
       rayleigh: state.rayleighMM / 1000,
-      radius: 16,
+      radius: M.collectionRadius(state.apertureDiameterMM),
       linearTransmission: 1
     };
+    state.radius = derived.radius;
   }
   updateInteraction();
   const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
@@ -23,7 +34,7 @@
   const scanCoordinate = () => -4 + 8*clamp((state.time-13)/22,0,1);
   const position = () => 2.5 * scanCoordinate() / state.rayleighMM;
   const visibility = () => ease(clamp((state.time-7)/3,0,1));
-  const options = () => ({opticalDepth: state.absorption==='saturable'?0.7:state.absorption==='linear'?0.7*state.strength:0, saturation: state.absorption==='saturable', saturationRatio:5*state.strength, radius: derived.radius, phase: Math.abs(derived.phase), intensity: 1, sign: state.material, order: state.order, loss: derived.loss, aperture: state.aperture, visibility: visibility()});
+  const options = () => ({opticalDepth: (state.absorption==='saturable'?0.7:state.absorption==='linear'?0.7*state.strength:0)*visibility(), saturation: state.absorption==='saturable', saturationRatio:5*state.strength, radius: derived.radius, phase: Math.abs(derived.phase), intensity: 1, sign: state.material, order: state.order, loss: derived.loss, aperture: state.aperture, visibility: visibility(), pulsed:true});
   let chartWidth = 600, chartMinimum = 0.9, chartMaximum = 1.1;
   const chartX = x => 59+(x+4)/8*(chartWidth-78);
   const chartY = y => 138-(y-chartMinimum)/(chartMaximum-chartMinimum)*119;
@@ -46,7 +57,7 @@
   }
   const particles = Array.from({length:particleCount},() => svgNode('circle',{r:1.45,fill:'#118c80',opacity:0.8},$('photons')));
   const chapters = ['REFERENCE','SAMPLE','TRANSLATION','RESPONSE'];
-  function story() {
+  function story(response) {
     const chapter = state.time<7?0:state.time<13?1:state.time<35?2:3;
     let title='Gaussian reference', copy='I(0,z) / I₀ = [1 + (z / zᵣ)²]⁻¹';
     if(chapter>0) {
@@ -69,7 +80,7 @@
           : state.material===0?'T / T₀ = 1':state.material>0?'Positive n₂ produces a valley–peak sequence.':'Negative n₂ produces a peak–valley sequence.';
       }
     }
-    document.querySelector('.illustrative').textContent=state.aperture==='open'?'Open aperture':'Closed aperture · S = 0.25';
+    document.querySelector('.illustrative').textContent=state.aperture==='open'?'Open aperture':`Closed aperture · S = ${response.baseline.toFixed(3)}`;
     $('chapter-label').textContent='0'+(chapter+1)+' / '+chapters[chapter];
     $('scene-number').textContent='0'+(chapter+1);
     if($('scene-title').textContent!==title)$('scene-title').textContent=title;
@@ -79,7 +90,7 @@
       if(i===chapter)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
     });
   }
-  function beam(response) {
+  function beam(response,profile) {
     const x=position(), sx=420+scanCoordinate()*35;
     const drawnRayleigh=state.rayleighMM*14;
     const waist=M.width(1)/Math.sqrt(1+((758-420)/drawnRayleigh)**2);
@@ -88,7 +99,12 @@
       const axialPosition = state.aperture === 'open' ? p : Math.min(p, 758);
       return waist * Math.sqrt(1 + ((Math.max(196, axialPosition) - 420) / drawnRayleigh) ** 2);
     };
-    const change=M.width(response.ratio)/M.width(1);
+    let sum=0,moment=0;
+    for(let i=0;i<profile.length;i++) {
+      const rho=3*i/(profile.length-1),weight=profile[i]*rho;
+      sum+=weight;moment+=weight*rho*rho;
+    }
+    const change=state.aperture==='open'?Math.sqrt(2*moment/sum):M.width(response.ratio)/M.width(1);
     const width=p => base(p)*(1+(change-1)*ease(clamp((p-sx)/(758-sx),0,1)));
     const silhouette=(start,end) => {
       const top=[],bottom=[];
@@ -109,6 +125,10 @@
     $('sample-position').textContent=`z = ${Number((x*derived.rayleigh*1000).toFixed(2))} mm`;
     $('sample-intensity').textContent=`I(0,z) / I₀ = ${M.incident(x).toFixed(3)} · Transmitted = ${(100*response.openFlux).toFixed(1)}% · Absorbed = ${(100*(1-response.openFlux)).toFixed(1)}%`;
     $('aperture-throughput').textContent=`Detected power / Pin = ${(response.flux*derived.linearTransmission*100).toFixed(1)}%`;
+    $('collection-value').textContent = state.aperture === 'open'
+      ? 'Full collection · S = 100%'
+      : `Reference collection S = ${(response.baseline * 100).toFixed(1)}%`;
+    $('collection-power').textContent = `Detected now: ${(response.flux * 100).toFixed(1)}% of incident power`;
     $('focus-zone').style.opacity='1';
     $('aperture').querySelector('path').setAttribute('d',`M758 72V${153-drawnRadius}M758 ${153+drawnRadius}V234`);
     $('aperture').style.opacity=state.aperture==='open'?'0':'1';
@@ -119,42 +139,51 @@
       const px=140+travel%flightLength;
       const id=i+particleCount*Math.floor(travel/flightLength);
       const p=M.packet(id);
-      const survived=p.absorptionDraw<M.radialTransmission(p.u,x,options());
-      const accepted=state.aperture==='open'||p.u<response.acceptance;
+      const survived=p.absorptionDraw<M.packetTransmission(p.u,x,options());
+      const accepted=state.aperture==='open'||p.collectionDraw<response.acceptance;
       const hidden=(px>=sx&&!survived)||(px>758&&!accepted);
-      node.setAttribute('cx',px);node.setAttribute('cy',153+p.radial*Math.cos(p.angle)*width(px));
+      const mix=ease(clamp((px-sx)/(758-sx),0,1));
+      const outputRadial=Math.sqrt(-Math.log1p(-p.collectionDraw)/2);
+      node.setAttribute('cx',px);node.setAttribute('cy',153+(p.radial*(1-mix)+outputRadial*mix)*Math.cos(p.angle)*width(px));
       node.setAttribute('opacity',hidden?0:.8);
     });
     return change;
   }
   const ctx=$('spot').getContext('2d');
-  function spot(change, absorptionScale) {
+  function spot(profile) {
     ctx.clearRect(0,0,320,160);
-    const spotScale=75/Math.max(2*M.width(1),state.radius);
-    const w=spotScale*M.width(1)*change, radius=2*w, x=position();
+    const spotScale=75/Math.max(3*M.width(1),state.radius);
+    const radius=3*spotScale*M.width(1);
     const glow=ctx.createRadialGradient(160,80,0,160,80,radius);
-    for(let i=0;i<=64;i++) {
-      const r=i/64, gaussian=Math.exp(-8*r*r);
-      const remaining=M.radialTransmission(1-gaussian,x,options());
-      const alpha=Math.min(.98,.6/(change*change))*gaussian*remaining*derived.linearTransmission;
-      glow.addColorStop(r,`rgba(138,241,214,${alpha})`);
+    for(let i=0;i<profile.length;i++) {
+      const r=i/(profile.length-1);
+      const alpha=Math.min(.98,.75*profile[i]);
+      glow.addColorStop(r,darkTheme?`rgba(138,241,214,${alpha})`:`rgba(8,125,113,${alpha})`);
     }
     ctx.fillStyle=glow;ctx.fillRect(160-radius,80-radius,2*radius,2*radius);
     if(state.aperture==='closed') {
-      ctx.setLineDash([3,4]);ctx.strokeStyle='#738b98';ctx.lineWidth=1.3;
+      ctx.setLineDash([3,4]);ctx.strokeStyle=darkTheme?'#adbdca':'#738b98';ctx.lineWidth=1.3;
       ctx.beginPath();ctx.arc(160,80,spotScale*state.radius,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
     }
     document.querySelector('.spot-legend').style.visibility=state.aperture==='closed'?'visible':'hidden';
   }
   let curveCache={key:'',points:[]};
-  function plot(response) {
-    const opts=options(), key=JSON.stringify([opts,state.rayleighMM]);
+  let savedRuns=[],nextRun=1;
+  const runColors=['#a56ce3','#d97724','#448ce5','#d5518c','#70a63d','#b89122'];
+  function currentRun() {
+    const opts={...options(),visibility:1,opticalDepth:state.absorption==='saturable'?0.7:state.absorption==='linear'?0.7*state.strength:0};
+    const key=JSON.stringify([opts,state.rayleighMM]);
     if(curveCache.key!==key) {
-      curveCache={key,points:Array.from({length:801},(_,i) => {
-        const x=-4+i/100;return {x,y:M.response(2.5*x/state.rayleighMM,opts).transmission};
+      curveCache={key,settings:{detection:state.aperture,n2:state.material,absorption:state.absorption,strength:state.strength,rayleighMM:state.rayleighMM,diameterMM:state.apertureDiameterMM},points:Array.from({length:401},(_,i) => {
+        const x=-4+i/50,r=M.response(2.5*x/state.rayleighMM,opts);
+        return {x,y:r.transmission,openFlux:r.openFlux,detectedFlux:r.flux,referenceCollection:opts.aperture==='open'?1:r.baseline};
       })};
     }
-    const values = curveCache.points.map(p => p.y);
+    return curveCache;
+  }
+  function plot(response) {
+    const current=currentRun();
+    const values = [current,...savedRuns].flatMap(run=>run.points.map(p=>p.y));
     values.push(1, response.transmission);
     const low = Math.min(...values), high = Math.max(...values);
     const padding = Math.max(0.05, (high - low) * 0.08);
@@ -170,15 +199,52 @@
     });
     part+='L'+chartX(end).toFixed(2)+','+chartY(response.transmission).toFixed(2);
     $('curve-ghost').setAttribute('d',state.time>=35?all:'');$('curve').setAttribute('d',part);
+    const comparison=$('comparison-curves');comparison.replaceChildren();
+    for(const run of savedRuns) {
+      const d=run.points.map(({x,y},i)=>(i?'L':'M')+chartX(x).toFixed(2)+','+chartY(y).toFixed(2)).join('');
+      svgNode('path',{d,fill:'none',stroke:run.color,'stroke-width':2,'stroke-dasharray':'5 3','clip-path':'url(#chart-clip)'},comparison);
+    }
     $('chart-cursor').setAttribute('x1',chartX(end));$('chart-cursor').setAttribute('x2',chartX(end));
     $('chart-point').setAttribute('cx',chartX(end));$('chart-point').setAttribute('cy',chartY(response.transmission));
     $('transmission-value').textContent='T / T₀ = '+response.transmission.toFixed(3);
   }
+  function updateRunLegend() {
+    const legend=$('run-legend');legend.replaceChildren();
+    for(const run of savedRuns) {
+      const item=document.createElement('span');
+      item.className='run-key';item.style.setProperty('--run-color',run.color);
+      const s=run.settings;
+      item.textContent=`Run ${run.id} · ${s.detection==='closed'?'CA':'OA'} · n₂ ${s.n2>0?'+':s.n2<0?'−':'0'} · ${s.absorption} · ${Math.round(100*s.strength)}% · zᵣ ${s.rayleighMM.toFixed(2)} mm${s.detection==='closed'?' · Ø '+s.diameterMM.toFixed(2)+' mm':''}`;
+      legend.append(item);
+    }
+    $('clear-runs').disabled=!savedRuns.length;
+  }
+  $('keep-run').addEventListener('click',()=>{
+    const run=currentRun();
+    if(savedRuns.some(r=>r.key===run.key))return;
+    savedRuns.push({...run,id:nextRun,color:runColors[(nextRun++-1)%runColors.length]});
+    updateRunLegend();render();
+  });
+  $('clear-runs').addEventListener('click',()=>{
+    savedRuns=[];nextRun=1;curveCache={key:'',points:[]};
+    updateRunLegend();setPlaying(false);state.time=35;render();
+  });
+  $('export-runs').addEventListener('click',()=>{
+    const rows=['run,detection,n2_sign,absorption,strength,rayleigh_mm,aperture_diameter_mm,z_mm,z_over_zR,normalized_transmittance,open_power_over_incident,detected_power_over_incident,reference_collection'];
+    for(const run of [...savedRuns,{...currentRun(),id:'current'}]) {
+      const s=run.settings;
+      for(const p of run.points) rows.push([run.id,s.detection,s.n2,s.absorption,s.strength,s.rayleighMM,s.detection==='closed'?s.diameterMM:'',2.5*p.x,2.5*p.x/s.rayleighMM,p.y,p.openFlux,p.detectedFlux,p.referenceCollection].map(v=>typeof v==='number'?v.toPrecision(10):v).join(','));
+    }
+    const url=URL.createObjectURL(new Blob([rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
+    const link=document.createElement('a');link.href=url;link.download='z-scan-runs.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  updateRunLegend();
   function render() {
     updateInteraction();
-    updateEquations();
     const response=M.response(position(),options());
-    story();spot(beam(response), response.absorptionScale);plot(response);
+    updateEquations(response);
+    const profile=M.farField(position(),options(),3,true).samples;
+    story(response);beam(response,profile);spot(profile);plot(response);
     $('timeline').value=state.time;
     $('time').textContent=`0:${String(Math.floor(state.time)).padStart(2,'0')} / 0:42`;
   }
@@ -214,13 +280,19 @@
   $('spatial-width').addEventListener('input', e => {
     state.rayleighMM=Number(e.target.value);drawGrid();refreshControls();
   });
-  function updateEquations(){
+  $('aperture-diameter').addEventListener('input', e => {
+    state.apertureDiameterMM = Number(e.target.value);
+    refreshControls();
+  });
+  function updateEquations(response){
     const saturable=state.absorption==='saturable';
     const linear=state.absorption==='linear';
     const absorbing=state.absorption!=='none';
     const refractive=state.material!==0;
     $('strength-value').textContent=Math.round(state.strength*100)+'%';
     $('width-value').textContent=state.rayleighMM.toFixed(2)+' mm';
+    $('aperture-diameter-value').textContent=state.apertureDiameterMM.toFixed(2)+' mm';
+    $('aperture-diameter').disabled=state.aperture==='open';
     const phaseText='ΔΦ₀ = '+derived.phase.toFixed(3)+' rad';
     const absorptionText=saturable?'I₀ / Isat = '+(5*state.strength).toFixed(2)
       : linear?'αL = '+(0.7*state.strength).toFixed(3)
@@ -231,8 +303,9 @@
     $('saturable-equation').toggleAttribute('hidden',!saturable);
     $('linear-equation').toggleAttribute('hidden',!linear);
     $('reference-equation').toggleAttribute('hidden',refractive||absorbing);
-    $('response-detail').textContent=(state.aperture==='open'?'Open aperture':'Closed aperture · S = 0.25')
-      +' · n₂ '+(state.material===0?'= 0':state.material>0?'> 0':'< 0');
+    $('response-detail').textContent=(state.aperture==='open'?'Open aperture':`Closed aperture · S = ${response.baseline.toFixed(3)}`)
+      +' · n₂ '+(state.material===0?'= 0':state.material>0?'> 0':'< 0')
+      +' · Thin sample, far field; Gaussian pulse energy.';
     $('phase-strength-equation').toggleAttribute('hidden',!refractive);
     $('loss-strength-equation').toggleAttribute('hidden',!state.order);
     $('saturation-strength-equation').toggleAttribute('hidden',!saturable);
@@ -248,7 +321,8 @@
     try {if(document.fullscreenElement)await document.exitFullscreen();else await document.querySelector('.player').requestFullscreen();}
     catch {$('fullscreen').textContent='Use F11 to expand';}
   });
-  document.addEventListener('fullscreenchange',() => {$('fullscreen').textContent=document.fullscreenElement?'Exit full screen ↙':'Full screen ↗';});
+  document.addEventListener('fullscreenchange',() => {$('fullscreen').textContent=document.fullscreenElement?'Exit full screen':'Full screen';});
+  $('theme').addEventListener('change', e => {setTheme(e.target.value);render();});
   document.addEventListener('keydown',e => {
     if(e.code==='Space'&&!/INPUT|SELECT|BUTTON|TEXTAREA|SUMMARY/.test(e.target.tagName)){e.preventDefault();$('play').click();}
   });
