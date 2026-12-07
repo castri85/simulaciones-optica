@@ -34,7 +34,7 @@ Multiphoton propagation follows dI/dℓ = −βₘIᵐ with the integrated local
 
     log(t) + s(t−1) = −α₀L.
 
-The numerical solver keeps exp(−α₀L) ≤ t ≤ 1. Adaptive Gaussian radial integration gives open power. Closed power is calculated from a far-field Hankel transform integrated over the finite aperture, with Gaussian temporal pulse quadrature. The graph displays the ratio of normalized CA to normalized OA; OA mode displays normalized OA. The CSV retains both components and the displayed quantity.
+The numerical solver keeps exp(−α₀L) ≤ t ≤ 1. Adaptive Gaussian radial integration gives open power. Closed power is calculated from a far-field Hankel transform integrated over the finite aperture, with Gaussian temporal pulse quadrature. In closed-aperture mode, the graph selector chooses normalized CA or CA/OA; open-aperture mode displays normalized OA. Saved curves retain the selected quantity, and the CSV retains both components and the displayed quantity.
 
 The Kerr phase remains within the small-phase interval. The model assumes a thin sample, paraxial propagation and instantaneous nonlinearities. The beam envelope and packets are illustrative, while the detector profile is calculated in the far field. Excited-state absorption, thermal and carrier dynamics are excluded.
 

@@ -262,3 +262,8 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
 .scan-fields button:hover { border-color:var(--mint); background:var(--hover-surface); }
 .scan-range p[data-invalid=true] { color:#b83e35; font-weight:600; }
 :root[data-theme=dark] .scan-range p[data-invalid=true] { color:#ffaaa0; }
+.graph-view-control { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem .75rem; margin:0 0 1rem; }
+.graph-view-control label { font-weight:600; font-size:.9375rem; }
+.graph-view-control select { min-height:48px; min-width:8rem; padding:.55rem .75rem; color:var(--text); background:var(--field-surface); border:1px solid var(--field-border); border-radius:7px; font-size:1rem; }
+.graph-view-control select:disabled { opacity:.6; cursor:default; }
+#graph-view-note { font-size:.8125rem; color:var(--muted); }

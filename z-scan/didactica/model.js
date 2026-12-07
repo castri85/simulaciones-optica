@@ -179,8 +179,8 @@
 
   // Closed signal divided by the simultaneously calculated normalized OA signal.
   // OA itself remains normalized to its linear reference.
-  function displayedTransmission(result, aperture) {
-    return aperture === 'open' ? result.transmission
+  function displayedTransmission(result, aperture, view = 'ratio') {
+    return aperture === 'open' || view === 'ca' ? result.transmission
       : result.openFlux > 0 && result.baseline > 0
         ? result.closedFlux / (result.baseline * result.openFlux)
         : NaN;

@@ -149,6 +149,8 @@ for (const settings of [
   const oa=M.response(x,{...settings,aperture:'open'});
   const plotted=M.displayedTransmission(ca,'closed');
   assert.ok(Math.abs(plotted-ca.transmission/oa.transmission)<1e-12);
+  assert.equal(M.displayedTransmission(ca,'closed','ca'),ca.transmission);
+  assert.equal(M.displayedTransmission(ca,'closed','ratio'),plotted);
   assert.equal(M.displayedTransmission(oa,'open'),oa.transmission);
   if(settings.opticalDepth===.5 && !settings.saturation) assert.ok(Math.abs(plotted-1)<1e-10);
 }
