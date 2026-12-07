@@ -177,6 +177,15 @@
       transmission: flux / ((aperture === 'open' ? 1 : baseline) * referenceTransmission)};
   }
 
+  // Closed signal divided by the simultaneously calculated normalized OA signal.
+  // OA itself remains normalized to its linear reference.
+  function displayedTransmission(result, aperture) {
+    return aperture === 'open' ? result.transmission
+      : result.openFlux > 0 && result.baseline > 0
+        ? result.closedFlux / (result.baseline * result.openFlux)
+        : NaN;
+  }
+
   // Independent irrational sequences avoid radial/angular/absorption correlation.
   function packet(id) {
     const u = (0.5 + id * 0.618033988749895) % 1;
@@ -206,7 +215,7 @@
       linearTransmission: Math.exp(-alpha * length), thinRatio: length / rayleigh};
   }
 
-  const model = {S, apertureRadius, contrast, referenceApertureDiameterMM, referenceBeamRadiusMM, collectionRadius, radialTransmission, packetTransmission, farField, saturableTransmission, derive, incident, refraction, width, survival, integrate, response, packet};
+  const model = {S, apertureRadius, contrast, referenceApertureDiameterMM, referenceBeamRadiusMM, collectionRadius, radialTransmission, packetTransmission, farField, saturableTransmission, derive, incident, refraction, width, survival, integrate, response, displayedTransmission, packet};
   if (typeof module !== 'undefined' && module.exports) module.exports = model;
   else root.ZScanModel = model;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

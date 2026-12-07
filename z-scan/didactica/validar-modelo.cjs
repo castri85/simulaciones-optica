@@ -138,3 +138,18 @@ for(const x of [-2,0,2])for(const settings of [{phase:.25,order:2,loss:.4},{phas
   assert.ok(Math.abs(broad.transmission-open.transmission)<.002);
 }
 console.log('PASS: NLO report finite-aperture benchmark, infinitesimal-aperture limit and near-open energy conservation.');
+
+for (const settings of [
+  {sign:1,phase:.25,order:2,loss:.568,pulsed:true},
+  {sign:0,phase:0,order:4,loss:.7,pulsed:true},
+  {sign:-1,phase:.25,saturation:true,opticalDepth:.7,saturationRatio:3,pulsed:true},
+  {sign:0,phase:0,opticalDepth:.5,pulsed:true}
+]) for (const x of [-2,0,2]) {
+  const ca=M.response(x,{...settings,aperture:'closed'});
+  const oa=M.response(x,{...settings,aperture:'open'});
+  const plotted=M.displayedTransmission(ca,'closed');
+  assert.ok(Math.abs(plotted-ca.transmission/oa.transmission)<1e-12);
+  assert.equal(M.displayedTransmission(oa,'open'),oa.transmission);
+  if(settings.opticalDepth===.5 && !settings.saturation) assert.ok(Math.abs(plotted-1)<1e-10);
+}
+console.log('PASS: displayed CA/OA equals independently normalized CA divided by OA; OA and linear-loss limits remain correct.');

@@ -267,7 +267,7 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
 </head>
 <body>
 <main>
-  <header class="masthead"><span class="brand"><span class="brand-mark">z</span> SERGIO C.</span><div class="header-tools"><span class="version" aria-label="Version 1.1.0">v1.1.0</span><label class="theme-control">Theme <select id="theme" aria-label="Color theme"><option value="light">Light</option><option value="dark">Dark</option></select></label></div></header>
+  <header class="masthead"><span class="brand"><span class="brand-mark">z</span> SERGIO C.</span><div class="header-tools"><span class="version" aria-label="Version 1.2.0">v1.2.0</span><label class="theme-control">Theme <select id="theme" aria-label="Color theme"><option value="light">Light</option><option value="dark">Dark</option></select></label></div></header>
   <section class="intro"><div><h1>Z-scan</h1><p class="intro-text">Refractive and multiphoton response</p></div><span class="format">SPATIAL RESPONSE <span>42 s / −10 ≤ z ≤ +10 mm</span></span></section>
   <section class="settings" aria-labelledby="settings-heading">
     <h2 class="section-heading" id="settings-heading">Experiment controls</h2>
@@ -317,7 +317,7 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
       </svg>
     </div>
     <div class="readouts">
-      <div class="curve-panel"><div class="panel-label"><span>NORMALIZED TRANSMITTANCE</span><span id="transmission-value">T = 1.000</span></div><svg id="chart" viewBox="0 0 600 180" role="img" aria-label="Normalized transmittance versus sample position"><defs><clipPath id="chart-clip"><rect x="59" y="19" width="522" height="119"/></clipPath></defs><g id="chart-grid"></g><g id="comparison-curves"></g><path id="curve-ghost"/><path id="curve" clip-path="url(#chart-clip)"/><line id="chart-cursor" y1="19" y2="138"/><circle id="chart-point" r="5"/><text x="320" y="174" text-anchor="middle" class="chart-label">Sample position · z (mm)</text><text x="16" y="80" transform="rotate(-90 16 80)" text-anchor="middle" class="chart-label">T / T₀</text></svg><div class="run-actions" role="group" aria-label="Run comparison"><button id="keep-run" type="button">＋ Keep run</button><button id="clear-runs" type="button">↻ Reset curves</button><button id="export-runs" type="button">↓ Export CSV</button></div><div id="run-legend" aria-live="polite" class="run-legend"></div></div>
+      <div class="curve-panel"><div class="panel-label"><span id="chart-title">CLOSED / OPEN TRANSMITTANCE</span><span id="transmission-value">T_CA / T_OA = 1.000</span></div><svg id="chart" viewBox="0 0 600 180" role="img" aria-label="CA divided by OA versus sample position"><defs><clipPath id="chart-clip"><rect x="59" y="19" width="522" height="119"/></clipPath></defs><g id="chart-grid"></g><g id="comparison-curves"></g><path id="curve-ghost"/><path id="curve" clip-path="url(#chart-clip)"/><line id="chart-cursor" y1="19" y2="138"/><circle id="chart-point" r="5"/><text x="320" y="174" text-anchor="middle" class="chart-label">Sample position · z (mm)</text><text id="chart-y-label" x="16" y="80" transform="rotate(-90 16 80)" text-anchor="middle" class="chart-label">T_CA / T_OA</text></svg><div class="run-actions" role="group" aria-label="Run comparison"><button id="keep-run" type="button">＋ Keep run</button><button id="clear-runs" type="button">↻ Reset curves</button><button id="export-runs" type="button">↓ Export CSV</button></div><div id="run-legend" aria-live="polite" class="run-legend"></div></div>
       <div class="spot-panel"><div class="panel-label">TRANSVERSE INTENSITY</div><canvas id="spot" width="320" height="160" aria-label="Transverse intensity profile and aperture boundary"></canvas><div class="spot-legend"><span class="ring-icon"></span> Aperture boundary</div><p id="aperture-throughput" class="throughput"></p></div>
     </div>
     <div class="narration" aria-live="polite" aria-atomic="true"><span id="scene-number">01</span><div><h2 id="scene-title">Gaussian reference</h2><p id="scene-copy">I(0,z) / I₀ = [1 + (z / zᵣ)²]⁻¹</p></div></div>
@@ -341,6 +341,7 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
       <article><h3>Thin-sample exit field</h3><math display="block"><msub><mi>E</mi><mi>L</mi></msub><mo>=</mo><msub><mi>E</mi><mi>in</mi></msub><msqrt><mfrac><msub><mi>I</mi><mi>out</mi></msub><msub><mi>I</mi><mi>in</mi></msub></mfrac></msqrt><msup><mi>e</mi><mrow><mi>i</mi><mi>Δφ</mi></mrow></msup></math><output>Gaussian pulse; local absorption and accumulated Kerr phase.</output></article>
       <article><h3>Radial Hankel transform</h3><math display="block"><mi>H</mi><mo>(</mo><mi>κ</mi><mo>)</mo><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup><msub><mi>E</mi><mi>L</mi></msub><msub><mi>J</mi><mn>0</mn></msub><mo>(</mo><mi>κ</mi><mi>r</mi><mo>)</mo><mi>r</mi><mi>dr</mi></math><math display="block"><msub><mi>κ</mi><mi>a</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>k</mi><mn>0</mn></msub><mi>a</mi></mrow><mi>d</mi></mfrac></math><output>Radial symmetry; d ≫ zᵣ, a = aperture radius.</output></article>
       <article><h3>Finite-aperture transmittance</h3><math display="block"><mi>T</mi><mo>=</mo><mfrac><mrow><mo>∫</mo><mi>dt</mi><msubsup><mo>∫</mo><mn>0</mn><msub><mi>κ</mi><mi>a</mi></msub></msubsup><msup><mrow><mo>|</mo><mi>H</mi><mo>|</mo></mrow><mn>2</mn></msup><mi>κ</mi><mi>dκ</mi></mrow><mrow><mo>∫</mo><mi>dt</mi><msubsup><mo>∫</mo><mn>0</mn><msub><mi>κ</mi><mi>a</mi></msub></msubsup><msup><mrow><mo>|</mo><msub><mi>H</mi><mi>lin</mi></msub><mo>|</mo></mrow><mn>2</mn></msup><mi>κ</mi><mi>dκ</mi></mrow></mfrac></math><output>Energy normalized to linear transmission. Open aperture: κₐ → ∞.</output></article>
+      <article><h3>Closed / open normalization</h3><math display="block"><msub><mi>T</mi><mtext>display</mtext></msub><mo>=</mo><mfrac><msub><mi>T</mi><mtext>CA</mtext></msub><msub><mi>T</mi><mtext>OA</mtext></msub></mfrac><mo>=</mo><mfrac><msub><mi>P</mi><mtext>CA</mtext></msub><mrow><mi>S</mi><msub><mi>P</mi><mtext>OA</mtext></msub></mrow></mfrac></math><output>T_CA and T_OA are each normalized to their linear references. Nonuniform absorption may leave a residual CA/OA response.</output></article>
     </div>
   </section>
   <footer><details><summary>Model assumptions</summary><p>Thin sample (L ≪ zᵣ), paraxial Gaussian beam, instantaneous optical response and Gaussian temporal pulse. The far-field reference beam radius is fixed at 1.318 mm at the aperture plane. The field includes local absorption and accumulated Kerr phase, with radial Hankel propagation and temporal quadrature. Open aperture integrates total transmitted energy. Saturable absorption uses α(I) = α₀/(1 + I/Isat), with fixed α₀L = 0.7. Packets and beam envelope are illustrative; their average flux follows the integrated model. The displayed spot is the calculated far-field radial intensity.</p><p><a href="https://doi.org/10.1109/3.53394">Sheik-Bahae et al. (1990)</a> · <a href="https://doi.org/10.1103/PhysRevB.69.115421">Polyakov et al. (2004)</a></p></details><div class="credits"><span>Sergio C.</span><p>Created with AI assistance<br>OpenAI GPT-6.1 Sol · Physics review: GPT-6 Astra · GPT-6.2 Sol update</p></div></footer>
@@ -524,6 +525,15 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
       transmission: flux / ((aperture === 'open' ? 1 : baseline) * referenceTransmission)};
   }
 
+  // Closed signal divided by the simultaneously calculated normalized OA signal.
+  // OA itself remains normalized to its linear reference.
+  function displayedTransmission(result, aperture) {
+    return aperture === 'open' ? result.transmission
+      : result.openFlux > 0 && result.baseline > 0
+        ? result.closedFlux / (result.baseline * result.openFlux)
+        : NaN;
+  }
+
   // Independent irrational sequences avoid radial/angular/absorption correlation.
   function packet(id) {
     const u = (0.5 + id * 0.618033988749895) % 1;
@@ -553,7 +563,7 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
       linearTransmission: Math.exp(-alpha * length), thinRatio: length / rayleigh};
   }
 
-  const model = {S, apertureRadius, contrast, referenceApertureDiameterMM, referenceBeamRadiusMM, collectionRadius, radialTransmission, packetTransmission, farField, saturableTransmission, derive, incident, refraction, width, survival, integrate, response, packet};
+  const model = {S, apertureRadius, contrast, referenceApertureDiameterMM, referenceBeamRadiusMM, collectionRadius, radialTransmission, packetTransmission, farField, saturableTransmission, derive, incident, refraction, width, survival, integrate, response, displayedTransmission, packet};
   if (typeof module !== 'undefined' && module.exports) module.exports = model;
   else root.ZScanModel = model;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -625,7 +635,7 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
         title='Saturable absorption';
         copy=state.aperture==='open'
           ? 'The central peak represents reduced absorption at high intensity. T / T₀ is normalized to the low-intensity transmission.'
-          : 'Saturable transmission and refractive redistribution contribute to the finite-aperture signal.';
+          : 'CA/OA compares the collected fraction with its linear reference; spatial absorption can leave a residual response.';
       } else if(state.absorption==='linear') {
         title='Linear absorption';
         copy='Packets are absorbed at the sample. The normalized open-aperture trace remains unity because the loss is independent of intensity.';
@@ -633,11 +643,11 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
         title=state.aperture==='open'?'Multiphoton absorption':'Combined closed-aperture response';
         copy=state.aperture==='open'
           ? state.order+'PA depletes the beam core near focus. With complete collection, changing the sign of n₂ leaves this absorption trace unchanged in the thin-sample model.'
-          : 'The valley from multiphoton loss is combined with the refractive peak–valley contribution.';
+          : 'CA/OA reduces the common absorption contribution; spatially nonuniform absorption can leave a residual signal.';
       } else {
         title=state.aperture==='open'?'Open-aperture reference':'Refractive response';
         copy=state.aperture==='open'?'Pure refraction conserves integrated transmitted power.'
-          : state.material===0?'T / T₀ = 1':state.material>0?'Positive n₂ produces a valley–peak sequence.':'Negative n₂ produces a peak–valley sequence.';
+          : state.material===0?'CA / OA = 1':state.material>0?'Positive n₂ produces a valley–peak sequence.':'Negative n₂ produces a peak–valley sequence.';
       }
     }
     document.querySelector('.illustrative').textContent=state.aperture==='open'?'Open aperture':`Closed aperture · S = ${response.baseline.toFixed(3)}`;
@@ -736,15 +746,16 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
     if(curveCache.key!==key) {
       curveCache={key,settings:{detection:state.aperture,n2:state.material,absorption:state.absorption,strength:state.strength,rayleighMM:state.rayleighMM,diameterMM:state.apertureDiameterMM},points:Array.from({length:401},(_,i) => {
         const x=-4+i/50,r=M.response(2.5*x/state.rayleighMM,opts);
-        return {x,y:r.transmission,openFlux:r.openFlux,detectedFlux:r.flux,referenceCollection:opts.aperture==='open'?1:r.baseline};
+        return {x,y:M.displayedTransmission(r,opts.aperture),rawNormalized:r.transmission,oaNormalized:r.openFlux/r.referenceTransmission,openFlux:r.openFlux,detectedFlux:r.flux,referenceCollection:opts.aperture==='open'?1:r.baseline};
       })};
     }
     return curveCache;
   }
   function plot(response) {
     const current=currentRun();
+    const displayed=M.displayedTransmission(response,state.aperture);
     const values = [current,...savedRuns].flatMap(run=>run.points.map(p=>p.y));
-    values.push(1, response.transmission);
+    values.push(1, displayed);
     const low = Math.min(...values), high = Math.max(...values);
     const padding = Math.max(0.05, (high - low) * 0.08);
     const maximum = Math.ceil((Math.max(Math.abs(low), Math.abs(high)) + padding) * 20) / 20;
@@ -757,7 +768,7 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
       const p=`${chartX(x).toFixed(2)},${chartY(y).toFixed(2)}`;
       all+=(i?'L':'M')+p;if(x<=end)part+=(i?'L':'M')+p;
     });
-    part+='L'+chartX(end).toFixed(2)+','+chartY(response.transmission).toFixed(2);
+    part+='L'+chartX(end).toFixed(2)+','+chartY(displayed).toFixed(2);
     $('curve-ghost').setAttribute('d',state.time>=35?all:'');$('curve').setAttribute('d',part);
     const comparison=$('comparison-curves');comparison.replaceChildren();
     for(const run of savedRuns) {
@@ -765,8 +776,12 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
       svgNode('path',{d,fill:'none',stroke:run.color,'stroke-width':2,'stroke-dasharray':'5 3','clip-path':'url(#chart-clip)'},comparison);
     }
     $('chart-cursor').setAttribute('x1',chartX(end));$('chart-cursor').setAttribute('x2',chartX(end));
-    $('chart-point').setAttribute('cx',chartX(end));$('chart-point').setAttribute('cy',chartY(response.transmission));
-    $('transmission-value').textContent='T / T₀ = '+response.transmission.toFixed(3);
+    $('chart-point').setAttribute('cx',chartX(end));$('chart-point').setAttribute('cy',chartY(displayed));
+    const label=state.aperture==='open'?'T_OA':'T_CA / T_OA';
+    $('chart-title').textContent=state.aperture==='open'?'OPEN-APERTURE TRANSMITTANCE':'CLOSED / OPEN TRANSMITTANCE';
+    $('chart-y-label').textContent=label;
+    $('chart').setAttribute('aria-label',label+' versus sample position');
+    $('transmission-value').textContent=label+' = '+displayed.toFixed(3);
   }
   function updateRunLegend() {
     const legend=$('run-legend');legend.replaceChildren();
@@ -774,7 +789,7 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
       const item=document.createElement('span');
       item.className='run-key';item.style.setProperty('--run-color',run.color);
       const s=run.settings;
-      item.textContent=`Run ${run.id} · ${s.detection==='closed'?'CA':'OA'} · n₂ ${s.n2>0?'+':s.n2<0?'−':'0'} · ${s.absorption} · ${Math.round(100*s.strength)}% · zᵣ ${s.rayleighMM.toFixed(2)} mm${s.detection==='closed'?' · Ø '+s.diameterMM.toFixed(2)+' mm':''}`;
+      item.textContent=`Run ${run.id} · ${s.detection==='closed'?'CA/OA':'OA'} · n₂ ${s.n2>0?'+':s.n2<0?'−':'0'} · ${s.absorption} · ${Math.round(100*s.strength)}% · zᵣ ${s.rayleighMM.toFixed(2)} mm${s.detection==='closed'?' · Ø '+s.diameterMM.toFixed(2)+' mm':''}`;
       legend.append(item);
     }
     $('clear-runs').disabled=!savedRuns.length;
@@ -790,10 +805,10 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
     updateRunLegend();setPlaying(false);state.time=35;render();
   });
   $('export-runs').addEventListener('click',()=>{
-    const rows=['run,detection,n2_sign,absorption,strength,rayleigh_mm,aperture_diameter_mm,z_mm,z_over_zR,normalized_transmittance,open_power_over_incident,detected_power_over_incident,reference_collection'];
+    const rows=['run,detection,displayed_quantity,n2_sign,absorption,strength,rayleigh_mm,aperture_diameter_mm,z_mm,z_over_zR,displayed_transmittance,raw_ca_or_oa_normalized,oa_normalized,open_power_over_incident,detected_power_over_incident,reference_collection'];
     for(const run of [...savedRuns,{...currentRun(),id:'current'}]) {
       const s=run.settings;
-      for(const p of run.points) rows.push([run.id,s.detection,s.n2,s.absorption,s.strength,s.rayleighMM,s.detection==='closed'?s.diameterMM:'',2.5*p.x,2.5*p.x/s.rayleighMM,p.y,p.openFlux,p.detectedFlux,p.referenceCollection].map(v=>typeof v==='number'?v.toPrecision(10):v).join(','));
+      for(const p of run.points) rows.push([run.id,s.detection,s.detection==='closed'?'CA_over_OA':'OA',s.n2,s.absorption,s.strength,s.rayleighMM,s.detection==='closed'?s.diameterMM:'',2.5*p.x,2.5*p.x/s.rayleighMM,p.y,p.rawNormalized,p.oaNormalized,p.openFlux,p.detectedFlux,p.referenceCollection].map(v=>typeof v==='number'?v.toPrecision(10):v).join(','));
     }
     const url=URL.createObjectURL(new Blob([rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
     const link=document.createElement('a');link.href=url;link.download='z-scan-runs.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -863,7 +878,7 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
     $('saturable-equation').toggleAttribute('hidden',!saturable);
     $('linear-equation').toggleAttribute('hidden',!linear);
     $('reference-equation').toggleAttribute('hidden',refractive||absorbing);
-    $('response-detail').textContent=(state.aperture==='open'?'Open aperture':`Closed aperture · S = ${response.baseline.toFixed(3)}`)
+    $('response-detail').textContent=(state.aperture==='open'?'Open aperture · T_OA':`Closed / open · S = ${response.baseline.toFixed(3)}`)
       +' · n₂ '+(state.material===0?'= 0':state.material>0?'> 0':'< 0')
       +' · Thin sample, far field; Gaussian pulse energy.';
     $('phase-strength-equation').toggleAttribute('hidden',!refractive);
