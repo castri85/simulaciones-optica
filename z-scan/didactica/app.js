@@ -16,6 +16,8 @@
   const state = {time: 0, playing: false, speed: 1, material: 1, order: 0, absorption: 'none', aperture: 'closed', radius: 16};
   state.strength = 0.5;
   state.rayleighMM = 1.5;
+  state.zMinMM = -10;
+  state.zMaxMM = 10;
   state.apertureDiameterMM = M.referenceApertureDiameterMM;
   let derived;
   function updateInteraction() {
@@ -31,12 +33,12 @@
   updateInteraction();
   const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
   const ease = v => v*v*(3-2*v);
-  const scanCoordinate = () => -4 + 8*clamp((state.time-13)/22,0,1);
-  const position = () => 2.5 * scanCoordinate() / state.rayleighMM;
+  const scanCoordinate = () => state.zMinMM + (state.zMaxMM-state.zMinMM)*clamp((state.time-13)/22,0,1);
+  const position = () => scanCoordinate() / state.rayleighMM;
   const visibility = () => ease(clamp((state.time-7)/3,0,1));
   const options = () => ({opticalDepth: (state.absorption==='saturable'?0.7:state.absorption==='linear'?0.7*state.strength:0)*visibility(), saturation: state.absorption==='saturable', saturationRatio:5*state.strength, radius: derived.radius, phase: Math.abs(derived.phase), intensity: 1, sign: state.material, order: state.order, loss: derived.loss, aperture: state.aperture, visibility: visibility(), pulsed:true});
   let chartWidth = 600, chartMinimum = 0.9, chartMaximum = 1.1;
-  const chartX = x => 59+(x+4)/8*(chartWidth-78);
+  const chartX = z => 59+(z-state.zMinMM)/(state.zMaxMM-state.zMinMM)*(chartWidth-78);
   const chartY = y => 138-(y-chartMinimum)/(chartMaximum-chartMinimum)*119;
   function svgNode(tag, attrs, parent) {
     const node = document.createElementNS(NS,tag);
@@ -49,10 +51,13 @@
       svgNode('line',{x1:59,x2:chartWidth-19,y1:chartY(t),y2:chartY(t),stroke:'#cad6dd','stroke-width':1,'stroke-dasharray':t===1?'4 4':'0'},grid);
       const label=svgNode('text',{x:49,y:chartY(t)+4,'text-anchor':'end',class:'chart-label'},grid); label.textContent=t.toFixed(2);
     });
-    (chartWidth<400?[-4,0,4]:[-4,-2,0,2,4]).forEach(x => {
-      if(x===0) svgNode('line',{x1:chartX(x),x2:chartX(x),y1:19,y2:138,stroke:'#cad6dd','stroke-width':1},grid);
-      svgNode('text',{x:chartX(x),y:155,'text-anchor':'middle',class:'chart-label'},grid).textContent=(2.5*x).toFixed(0);
-    });
+    const tickCount=chartWidth<400?2:4, span=state.zMaxMM-state.zMinMM;
+    const digits=span<1?3:2;
+    for(let i=0;i<=tickCount;i++) {
+      const z=state.zMinMM+span*i/tickCount;
+      svgNode('text',{x:chartX(z),y:155,'text-anchor':'middle',class:'chart-label'},grid).textContent=Number(z.toFixed(digits));
+    }
+    if(state.zMinMM<=0&&state.zMaxMM>=0) svgNode('line',{x1:chartX(0),x2:chartX(0),y1:19,y2:138,stroke:'#cad6dd','stroke-width':1},grid);
     svgNode('rect',{x:59,y:19,width:chartWidth-78,height:119,fill:'none',stroke:'#cad6dd','stroke-width':1},grid);
   }
   const particles = Array.from({length:particleCount},() => svgNode('circle',{r:1.45,fill:'#118c80',opacity:0.8},$('photons')));
@@ -91,7 +96,7 @@
     });
   }
   function beam(response,profile) {
-    const x=position(), sx=420+scanCoordinate()*35;
+    const x=position(), sx=420+140*scanCoordinate()/Math.max(Math.abs(state.zMinMM),Math.abs(state.zMaxMM),0.1);
     const drawnRayleigh=state.rayleighMM*14;
     const waist=M.width(1)/Math.sqrt(1+((758-420)/drawnRayleigh)**2);
     const drawnRadius = Math.min(75, state.radius);
@@ -172,10 +177,10 @@
   const runColors=['#a56ce3','#d97724','#448ce5','#d5518c','#70a63d','#b89122'];
   function currentRun() {
     const opts={...options(),visibility:1,opticalDepth:state.absorption==='saturable'?0.7:state.absorption==='linear'?0.7*state.strength:0};
-    const key=JSON.stringify([opts,state.rayleighMM]);
+    const key=JSON.stringify([opts,state.rayleighMM,state.zMinMM,state.zMaxMM]);
     if(curveCache.key!==key) {
-      curveCache={key,settings:{detection:state.aperture,n2:state.material,absorption:state.absorption,strength:state.strength,rayleighMM:state.rayleighMM,diameterMM:state.apertureDiameterMM},points:Array.from({length:401},(_,i) => {
-        const x=-4+i/50,r=M.response(2.5*x/state.rayleighMM,opts);
+      curveCache={key,settings:{detection:state.aperture,n2:state.material,absorption:state.absorption,strength:state.strength,rayleighMM:state.rayleighMM,diameterMM:state.apertureDiameterMM,zMinMM:state.zMinMM,zMaxMM:state.zMaxMM},points:Array.from({length:401},(_,i) => {
+        const x=state.zMinMM+(state.zMaxMM-state.zMinMM)*i/400,r=M.response(x/state.rayleighMM,opts);
         return {x,y:M.displayedTransmission(r,opts.aperture),rawNormalized:r.transmission,oaNormalized:r.openFlux/r.referenceTransmission,openFlux:r.openFlux,detectedFlux:r.flux,referenceCollection:opts.aperture==='open'?1:r.baseline};
       })};
     }
@@ -199,7 +204,7 @@
       all+=(i?'L':'M')+p;if(x<=end)part+=(i?'L':'M')+p;
     });
     part+='L'+chartX(end).toFixed(2)+','+chartY(displayed).toFixed(2);
-    $('curve-ghost').setAttribute('d',state.time>=35?all:'');$('curve').setAttribute('d',part);
+    $('curve-ghost').setAttribute('d',state.time>=35?all:'');$('curve-ghost').setAttribute('clip-path','url(#chart-clip)');$('curve').setAttribute('d',part);
     const comparison=$('comparison-curves');comparison.replaceChildren();
     for(const run of savedRuns) {
       const d=run.points.map(({x,y},i)=>(i?'L':'M')+chartX(x).toFixed(2)+','+chartY(y).toFixed(2)).join('');
@@ -219,7 +224,7 @@
       const item=document.createElement('span');
       item.className='run-key';item.style.setProperty('--run-color',run.color);
       const s=run.settings;
-      item.textContent=`Run ${run.id} · ${s.detection==='closed'?'CA/OA':'OA'} · n₂ ${s.n2>0?'+':s.n2<0?'−':'0'} · ${s.absorption} · ${Math.round(100*s.strength)}% · zᵣ ${s.rayleighMM.toFixed(2)} mm${s.detection==='closed'?' · Ø '+s.diameterMM.toFixed(2)+' mm':''}`;
+      item.textContent=`Run ${run.id} · ${s.detection==='closed'?'CA/OA':'OA'} · n₂ ${s.n2>0?'+':s.n2<0?'−':'0'} · ${s.absorption} · ${Math.round(100*s.strength)}% · zᵣ ${s.rayleighMM.toFixed(2)} mm · z [${s.zMinMM}, ${s.zMaxMM}] mm${s.detection==='closed'?' · Ø '+s.diameterMM.toFixed(2)+' mm':''}`;
       legend.append(item);
     }
     $('clear-runs').disabled=!savedRuns.length;
@@ -238,7 +243,7 @@
     const rows=['run,detection,displayed_quantity,n2_sign,absorption,strength,rayleigh_mm,aperture_diameter_mm,z_mm,z_over_zR,displayed_transmittance,raw_ca_or_oa_normalized,oa_normalized,open_power_over_incident,detected_power_over_incident,reference_collection'];
     for(const run of [...savedRuns,{...currentRun(),id:'current'}]) {
       const s=run.settings;
-      for(const p of run.points) rows.push([run.id,s.detection,s.detection==='closed'?'CA_over_OA':'OA',s.n2,s.absorption,s.strength,s.rayleighMM,s.detection==='closed'?s.diameterMM:'',2.5*p.x,2.5*p.x/s.rayleighMM,p.y,p.rawNormalized,p.oaNormalized,p.openFlux,p.detectedFlux,p.referenceCollection].map(v=>typeof v==='number'?v.toPrecision(10):v).join(','));
+      for(const p of run.points) rows.push([run.id,s.detection,s.detection==='closed'?'CA_over_OA':'OA',s.n2,s.absorption,s.strength,s.rayleighMM,s.detection==='closed'?s.diameterMM:'',p.x,p.x/s.rayleighMM,p.y,p.rawNormalized,p.oaNormalized,p.openFlux,p.detectedFlux,p.referenceCollection].map(v=>typeof v==='number'?v.toPrecision(10):v).join(','));
     }
     const url=URL.createObjectURL(new Blob([rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
     const link=document.createElement('a');link.href=url;link.download='z-scan-runs.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -289,6 +294,20 @@
     state.apertureDiameterMM = Number(e.target.value);
     refreshControls();
   });
+  $('apply-range').addEventListener('click',()=>{
+    const minInput=$('z-min'),maxInput=$('z-max');
+    const min=minInput.valueAsNumber,max=maxInput.valueAsNumber;
+    const valid=Number.isFinite(min)&&Number.isFinite(max)&&min>=-20&&max<=20&&max-min>=0.1-1e-12;
+    $('range-status').dataset.invalid=String(!valid);
+    minInput.setAttribute('aria-invalid',String(!valid));maxInput.setAttribute('aria-invalid',String(!valid));
+    if(!valid) {
+      $('range-status').textContent='Enter numbers from −20 to 20 mm, with End at least 0.1 mm after Start.';
+      return;
+    }
+    state.zMinMM=min;state.zMaxMM=max;
+    $('range-status').textContent='Range: −20 to 20 mm; minimum span: 0.1 mm.';
+    drawGrid();refreshControls();
+  });
   function updateEquations(response){
     const saturable=state.absorption==='saturable';
     const linear=state.absorption==='linear';
@@ -320,7 +339,8 @@
       : state.order&&refractive?'The common strength scales phase and focal absorption together; the selected n₂ sign and absorption mechanism are independent.'
       : state.order?'Strength sets the focal on-axis loss. The packet flux follows the integrated Gaussian attenuation.'
       : 'Strength sets the effective phase. The open trace is unity for pure refraction.';
-    $('spatial-detail').textContent='zᵣ = '+state.rayleighMM.toFixed(2)+' mm · Fixed scan interval';
+    $('spatial-detail').textContent='zᵣ = '+state.rayleighMM.toFixed(2)+' mm · z = '+state.zMinMM+' to '+state.zMaxMM+' mm';
+    $('scan-summary').textContent='42 s / '+state.zMinMM+' ≤ z ≤ '+state.zMaxMM+' mm';
   }
   $('fullscreen').addEventListener('click',async() => {
     try {if(document.fullscreenElement)await document.exitFullscreen();else await document.querySelector('.player').requestFullscreen();}
