@@ -275,13 +275,37 @@ footer p, .credits p { font-size: 0.8125rem; line-height: 1.6; }
 .graph-view-control select:disabled { opacity:.6; cursor:default; }
 #graph-view-note { font-size:.8125rem; color:var(--muted); }
 #chart { height:330px; max-height:none; }
+
+@media (min-width: 1240px) {
+  main { max-width: 1920px; padding-inline: clamp(1.25rem,2vw,2.25rem); }
+  .intro { padding: 1rem 0; }
+  .settings { margin-bottom: 1rem; }
+  .settings .parameters { grid-template-columns: repeat(4,minmax(0,1fr)); gap:.75rem; }
+  .settings .parameter, .settings .reduced-parameters .parameter:nth-child(n+4) { padding:.75rem 1rem; }
+  .player, .player:fullscreen { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto auto auto 1fr auto auto; column-gap:1.25rem; align-items:start; }
+  .player:fullscreen { padding:0 max(0px,calc((100vw - 1920px)/2)); }
+  .stage-top, .intensity-readout, .playback-controls, .narration, .chapters { grid-column:1/-1; }
+  .stage-top { grid-row:1; }
+  .intensity-readout { grid-row:2; }
+  .playback-controls { grid-row:3; }
+  .optics-wrap { grid-column:1; grid-row:4; padding:1rem 0 0 var(--content-gutter); min-width:0; }
+  .readouts { display:contents; }
+  .curve-panel { grid-column:2; grid-row:4/6; padding:1rem var(--content-gutter) 0 1rem; border-left:1px solid var(--line); min-width:0; align-self:stretch; }
+  .spot-panel { grid-column:1; grid-row:5; margin:0 0 0 var(--content-gutter); padding:.75rem 0 0; border-left:0; border-top:1px solid var(--line); align-self:start; }
+  .spot-panel #spot { width: min(280px,100%); }
+  .narration { grid-row:6; }
+  .chapters { grid-row:7; }
+  .component-label, .sample-label { font-size:17px; }
+  .focus-label { font-size:16px; }
+  .small-label, .travel-label { font-size:15px; }
+}
 </style>
   
   
 </head>
 <body>
 <main>
-  <header class="masthead"><span class="brand"><span class="brand-mark">z</span> SERGIO C.</span><div class="header-tools"><span class="version" aria-label="Version 1.6.0">v1.6.0</span><label class="theme-control">Theme <select id="theme" aria-label="Color theme"><option value="light">Light</option><option value="dark">Dark</option></select></label></div></header>
+  <header class="masthead"><span class="brand"><span class="brand-mark">z</span> SERGIO C.</span><div class="header-tools"><span class="version" aria-label="Version 1.7.0">v1.7.0</span><label class="theme-control">Theme <select id="theme" aria-label="Color theme"><option value="light">Light</option><option value="dark">Dark</option></select></label></div></header>
   <section class="intro"><div><h1>Z-scan</h1><p class="intro-text">Refractive and multiphoton response</p></div><span class="format">SPATIAL RESPONSE <span id="scan-summary">42 s / −10 ≤ z ≤ +10 mm</span></span></section>
   <section class="settings" aria-labelledby="settings-heading">
     <h2 class="section-heading" id="settings-heading">Experiment controls</h2>
